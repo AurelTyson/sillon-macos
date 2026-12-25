@@ -21,7 +21,7 @@ L'app est signée et notarisée par Apple. Ensuite, elle se met à jour toute se
 - **Modifier plusieurs morceaux d'un coup** : sélectionne-les, ce que tu tapes va dans tous. « Valeurs multiples » signale les champs qui diffèrent.
 - **Traiter par lot** (⌘B) : enchaîne des étapes (remplir, rechercher et remplacer, changer la casse, nettoyer, numéroter, lire le nom du fichier, renommer, réduire les pochettes) et vois le résultat avant de l'appliquer. Une suite d'étapes se garde comme recette.
 - **Compléter un album depuis Internet** (⇧⌘I) : titres, numéros, date, genre, label et pochette viennent de MusicBrainz. Tu choisis l'édition, tu vois l'avant et l'après, puis tu appliques.
-- **Reconnaître un morceau au son** (⇧⌘K) : Shazam écoute un extrait et dit quel est le morceau, puis MusicBrainz donne ses tags. Seule une empreinte du son quitte le Mac.
+- **Reconnaître un morceau au son** (⇧⌘K) : Shazam écoute un extrait et remplit le titre, l'artiste, l'album, le genre, la date et la pochette. MusicBrainz aide quand l'album manque. Seule une empreinte du son quitte le Mac.
 - **Faire des playlists**, à la main ou avec des règles, et les **exporter en M3U ou M3U8** (⌘E), avec ou sans copie des morceaux.
 - **Ranger la bibliothèque** (⇧⌘L) : les fichiers d'un dossier se rangent d'après leurs tags, par exemple `Artiste/Album/01 - Titre.mp3`. Sillon montre d'abord ce qui bouge, et retire les dossiers devenus vides.
 - **Copier sur un baladeur** (⇧⌘D) : toute la bibliothèque, ou quelques playlists, part sur une carte SD ou une clé. La fois suivante, seul ce qui a changé est recopié. Les FLAC, WAV et AIFF peuvent être convertis en AAC au passage, sans toucher aux originaux.

@@ -147,12 +147,12 @@ Sillon n’envoie que l’artiste, l’album et le nombre de morceaux, à l’ou
 3. Vérifie ce qui change, et décoche ce que tu ne veux pas.
 4. Applique. Rien n’est écrit avant ⌘S, et ⌘Z annule.
 
-- Shazam dit quel est le morceau. Le titre, l’artiste, l’album, le numéro et la date viennent ensuite de MusicBrainz.
-- Si MusicBrainz ne connaît pas le morceau, le nom donné par Shazam reste affiché : recopie-le toi-même.
-- Un morceau paraît souvent sur plusieurs disques. Sillon propose l’album d’origine plutôt qu’une compilation, sauf si le tag Album en nomme déjà un.
-- Pour la pochette et le genre, applique, puis complète l’album avec ⇧⌘I.
+- Shazam donne le titre, l’artiste, l’album, le numéro, la date, le genre, le compositeur et la pochette, quand il les connaît.
+- Si Shazam ne connaît pas l’album, Sillon le cherche sur MusicBrainz.
+- Un morceau paraît souvent sur plusieurs disques. Si le tag Album en nomme déjà un autre, Sillon garde le tien et n’ajoute ni numéro ni pochette.
+- Pour l’artiste de l’album et le nombre de pistes, applique, puis complète l’album avec ⇧⌘I.
 
-Le son ne quitte pas ton Mac : Shazam ne reçoit qu’une empreinte de courts extraits. MusicBrainz reçoit le code ISRC du morceau reconnu, et s’il ne le trouve pas ainsi, son titre et son artiste.
+Le son ne quitte pas ton Mac : Shazam ne reçoit qu’une empreinte de courts extraits. La pochette vient des serveurs d’Apple. MusicBrainz n’est interrogé que si l’album manque : il reçoit le code ISRC du morceau, et s’il ne le trouve pas ainsi, son titre et son artiste.
 
 ## Modèles de noms
 

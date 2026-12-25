@@ -22,7 +22,7 @@ struct RecognitionTests {
           ]}]}
         """.utf8)
     private nonisolated static let nothing = Data(#"{"recordings": []}"#.utf8)
-    private nonisolated static let heard = HeardSong(title: "Le Phare", artist: "Nina Orsel", isrc: "FR-12-3")
+    private nonisolated static let heard = OnlineSong(title: "Le Phare", artist: "Nina Orsel", isrc: "FR-12-3")
 
     private func song(knownAlbum: String) async throws -> OnlineSong? {
         try await FakeServer([("recording?", 200, Self.recording)]).catalog.song(Self.heard, duration: 180, knownAlbum: knownAlbum)
@@ -90,29 +90,59 @@ struct RecognitionTests {
         #expect(recognition.result.count == 1)
         shelf.library.apply(recognition.result, named: "Reconnaître")
         let tags = try #require(shelf.library.tracks.first { $0.row.fileName == "connu.mp3" }).tags
-        #expect(tags[.title] == "Le Phare" && tags[.album] == "Marée haute" && tags[.trackNumber] == "1" && tags[.date] == "1998-03-02" && tags[.isrc] == "FR123")
+        #expect(tags[.title] == "Le Phare" && tags[.album] == "Marée haute" && tags[.trackNumber] == "1" && tags[.date] == "1998-03-02" && tags[.isrc] == "FR-12-3")
         #expect(tags[.discNumber].isEmpty)
         recognition.excluded = Set(recognition.tracks.map(\.id))
         #expect(recognition.result.isEmpty)
     }
 
-    @Test("Un refus de MusicBrainz garde ce que Shazam a reconnu, sans réécouter")
-    func keepingWhatWasHeard() async throws {
+    @Test("Shazam suffit à remplir les tags, et une pochette ne se télécharge qu'une fois")
+    func fillingFromShazam() async throws {
+        let shelf = try Shelf()
+        for name in ["a", "b"] { try shelf.file("\(name).mp3") }
+        _ = await shelf.loadMusic()
+        let server = FakeServer([]), downloads = Mutex(0)
+        let link = try #require(URL(string: "https://example.com/pochette.jpg"))
+        let recognition = TrackRecognition(tracks: shelf.library.tracks, catalog: server.catalog) { _ in
+            var song = OnlineSong(title: "Le Phare", artist: "Nina Orsel", isrc: "FR123", album: "Marée haute", composer: "Paul Vidal", genre: "Pop", date: "1998-03-02")
+            (song.number, song.coverURL) = (4, link)
+            return song
+        } download: { _ in
+            downloads.withLock { $0 += 1 }
+            return CaptureScenario.demoCover
+        }
+        await run(recognition)
+        #expect(server.urls.isEmpty && downloads.withLock(\.self) == 1)
+        #expect(recognition.recognizedCount == 2 && recognition.result.count == 2)
+        for track in recognition.tracks {
+            let tags = try #require(recognition.completed(track)).tags
+            #expect(tags[.title] == "Le Phare" && tags[.artist] == "Nina Orsel" && tags[.album] == "Marée haute" && tags[.trackNumber] == "4")
+            #expect(tags[.composer] == "Paul Vidal" && tags[.genre] == "Pop" && tags[.date] == "1998-03-02" && tags[.isrc] == "FR123")
+            #expect(tags.artworks.count == 1 && tags.artworks.first?.kind == .frontCover)
+        }
+        shelf.library.apply(recognition.result, named: "Reconnaître")
+        await shelf.library.save()
+        let file = shelf.music.appending(path: "a.mp3"), written = try TagFile.read(file).tags
+        #expect(written[.title] == "Le Phare" && written[.album] == "Marée haute" && written[.genre] == "Pop" && written[.composer] == "Paul Vidal")
+        #expect(try TagFile.artworkData(#require(written.artworks.first), in: file) == CaptureScenario.demoCover)
+    }
+
+    @Test("Sans MusicBrainz ni pochette, ce que dit Shazam remplit quand même le reste")
+    func fillingWithoutHelp() async throws {
         let shelf = try Shelf()
         try shelf.file("a.mp3")
         _ = await shelf.loadMusic()
         let track = try #require(shelf.library.tracks.first)
-        let server = FakeServer([("recording?", 400, Data()), ("recording?", 200, Self.recording)])
-        let count = Mutex(0)
+        let server = FakeServer([("recording?", 400, Data())])
         let recognition = TrackRecognition(tracks: [track], catalog: server.catalog) { _ in
-            count.withLock { $0 += 1 }
-            return Self.heard
-        }
+            var song = Self.heard
+            song.coverURL = URL(string: "https://example.com/pochette.jpg")
+            return song
+        } download: { _ in throw URLError(.timedOut) }
         await run(recognition)
-        #expect(recognition.hasFailures && recognition.recognizedCount == 1 && recognition.heard[track.id] == Self.heard)
-        await run(recognition)
-        #expect(!recognition.hasFailures && recognition.completed(track)?.tags[.title] == "Le Phare")
-        #expect(count.withLock(\.self) == 1)
+        #expect(!server.urls.isEmpty && !recognition.hasFailures)
+        let tags = try #require(recognition.completed(track)).tags
+        #expect(tags[.title] == "Le Phare" && tags[.artist] == "Nina Orsel" && tags[.album].isEmpty && tags.artworks.isEmpty)
     }
 
     @Test("Arrêter laisse à écouter ce qui ne l'a pas été")
@@ -129,6 +159,26 @@ struct RecognitionTests {
         await recognition.work?.value
         #expect(!recognition.isRunning && recognition.listenedCount == 0)
         #expect(recognition.statuses.values.allSatisfy { $0 == .waiting })
+    }
+
+    @Test("Arrêter n'attend pas la fin d'une pochette qui tarde", .timeLimit(.minutes(1)))
+    func stoppingDownload() async throws {
+        let shelf = try Shelf()
+        try shelf.file("a.mp3")
+        _ = await shelf.loadMusic()
+        let (started, signal) = AsyncStream.makeStream(of: Void.self)
+        let recognition = TrackRecognition(tracks: shelf.library.tracks, catalog: FakeServer([]).catalog) { _ in
+            OnlineSong(title: "Le Phare", artist: "Nina Orsel", album: "Marée haute", coverURL: URL(string: "https://example.com/pochette.jpg"))
+        } download: { _ in
+            signal.yield()
+            try await Task.sleep(for: .seconds(300))
+            return Data()
+        }
+        recognition.start()
+        for await _ in started { break }
+        recognition.stop()
+        await recognition.work?.value
+        #expect(!recognition.isRunning && recognition.statuses.values.allSatisfy { $0 == .waiting })
     }
 
     @Test("Un album déjà rempli garde ses numéros, sauf si on demande de remplacer")
@@ -183,11 +233,16 @@ struct RecognitionTests {
         #expect(!SongListener.isOffline(URLError(.timedOut)))
     }
 
-    @Test("Un résultat de Shazam garde de quoi retrouver le morceau, et rien sans titre")
+    @Test("Un résultat de Shazam donne de quoi remplir les tags, et rien sans titre")
     func mediaItems() {
-        let link = URL(string: "https://music.apple.com/fr/album/1")
-        let item = SHMediaItem(properties: [.title: "Le Phare", .artist: "Nina Orsel", .ISRC: "FR123", .appleMusicURL: link as Any])
-        #expect(HeardSong(item) == HeardSong(title: "Le Phare", artist: "Nina Orsel", isrc: "FR123", link: link))
-        #expect(HeardSong(SHMediaItem(properties: [.artist: "Nina Orsel"])) == nil)
+        let link = URL(string: "https://music.apple.com/fr/album/1"), cover = URL(string: "https://example.com/800x800.jpg")
+        let item = SHMediaItem(properties: [
+            .title: "Le Phare", .artist: "Nina Orsel", .ISRC: "FR123", .genres: ["Musique", "Pop"], .appleMusicURL: link as Any, .artworkURL: cover as Any,
+        ])
+        #expect(OnlineSong(item) == OnlineSong(title: "Le Phare", artist: "Nina Orsel", isrc: "FR123", genre: "Pop", link: link, coverURL: cover))
+        #expect(OnlineSong(SHMediaItem(properties: [.artist: "Nina Orsel"])) == nil)
+        #expect(OnlineSong.genre(["Music", "Dance"]) == "Dance" && OnlineSong.genre(["Musique"]).isEmpty)
+        #expect(OnlineSong.albumTitle("Le Phare - Single") == "Le Phare" && OnlineSong.albumTitle("Marée haute - EP") == "Marée haute")
+        #expect(OnlineSong.albumTitle("Single - Le Phare") == "Single - Le Phare")
     }
 }

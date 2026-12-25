@@ -164,21 +164,15 @@ enum CaptureScenario {
         return { file in
             let title = demoTitles.first { file.lastPathComponent.localizedStandardContains($0) } ?? ""
             guard title != "Aux abris" else { return nil }
-            return HeardSong(title: title, artist: "Paul Verneuil", isrc: "FR\(demoTitles.firstIndex(of: title) ?? 0)", link: URL(string: "https://music.apple.com"))
+            var song = OnlineSong(title: title, artist: "Paul Verneuil", album: "Contre-jour", genre: "Chanson", date: "2012-10-05")
+            song.number = (demoTitles.firstIndex(of: title) ?? 0) + 1
+            song.link = URL(string: "https://music.apple.com")
+            song.coverURL = song.link
+            return song
         }
     }
 
     private nonisolated static let demoTitles = ["Demain matin", "La Gare", "Rien ne presse", "Aux abris", "Contre-jour"]
-
-    private nonisolated static func demoRecording(_ request: URLRequest) -> Data {
-        let query = request.url?.query(percentEncoded: false) ?? ""
-        let index = demoTitles.indices.first { query.contains("FR\($0)") } ?? 0
-        return Data("""
-            {"recordings": [{"title": "\(demoTitles[index])", "artist-credit": [{"name": "Paul Verneuil"}], "isrcs": ["FR\(index)"], \
-            "releases": [{"title": "Contre-jour", "status": "Official", "date": "2012-10-05", "track-count": 5, \
-            "release-group": {"primary-type": "Album"}, "media": [{"position": 1, "track-count": 5, "track-offset": \(index)}]}]}]}
-            """.utf8)
-    }
 
     private nonisolated static func accepted(_ request: URLRequest) -> URLResponse {
         HTTPURLResponse(url: request.url ?? URL(filePath: "/"), statusCode: 200, httpVersion: nil, headerFields: nil) ?? URLResponse()
@@ -186,11 +180,7 @@ enum CaptureScenario {
 
     /// Répond à la place de MusicBrainz pour l'album inventé de la discothèque de démonstration.
     nonisolated static var demoCatalog: AlbumCatalog? {
-        let scenario = UserDefaults.standard.string(forKey: "scenario")
-        if scenario == "shazam" {
-            return AlbumCatalog(pause: .zero) { request in (demoRecording(request), accepted(request)) }
-        }
-        guard scenario == "internet" else { return nil }
+        guard UserDefaults.standard.string(forKey: "scenario") == "internet" else { return nil }
         let artist = #""artist-credit": [{"name": "Paul Verneuil"}]"#
         let tracks = demoTitles.enumerated().map { index, title in
             #"{"id": "t\#(index)", "position": \#(index + 1), "title": "\#(title)", \#(artist)}"#
@@ -206,13 +196,13 @@ enum CaptureScenario {
         let editions = [edition(1, "2012-10-05", "CD", 5, "FR"), edition(2, "2013", "12\\\" Vinyl", 5, "FR"), edition(3, "2019-02-01", "Digital Media", 8, "XW")]
         return AlbumCatalog(pause: .zero) { request in
             let url = request.url?.absoluteString ?? ""
-            let body = url.contains("front-") ? cover : Data((url.contains("release?") ? #"{"releases": [\#(editions.joined(separator: ", "))]}"# : release).utf8)
+            let body = url.contains("front-") ? demoCover : Data((url.contains("release?") ? #"{"releases": [\#(editions.joined(separator: ", "))]}"# : release).utf8)
             return (body, accepted(request))
         }
     }
 
     /// Une pochette inventée : un soleil bas sur un fond orangé.
-    private nonisolated static var cover: Data {
+    nonisolated static var demoCover: Data {
         let side = 600, space = CGColorSpaceCreateDeviceRGB(), alpha = CGImageAlphaInfo.premultipliedLast.rawValue
         let orange = CGColor(red: 0.95, green: 0.55, blue: 0.25, alpha: 1), violet = CGColor(red: 0.25, green: 0.1, blue: 0.3, alpha: 1)
         guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: alpha),

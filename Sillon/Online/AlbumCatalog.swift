@@ -46,8 +46,8 @@ actor AlbumCatalog {
         return Self.ranked(try JSONDecoder().decode(MusicBrainz.Search.self, from: data).releases.map(OnlineAlbum.init), trackCount: trackCount)
     }
 
-    /// Le morceau que Shazam a entendu : d'après son code ISRC, ou à défaut son titre et son artiste.
-    func song(_ heard: HeardSong, duration: Double, knownAlbum: String) async throws -> OnlineSong? {
+    /// L'album d'un morceau reconnu : d'après son code ISRC, ou à défaut son titre et son artiste.
+    func song(_ heard: OnlineSong, duration: Double, knownAlbum: String) async throws -> OnlineSong? {
         let isrc = heard.isrc.uppercased().filter { $0.isLetter || $0.isNumber }
         if !isrc.isEmpty, let recording = try await recordings("isrc:\(isrc)").first {
             return OnlineSong(recording, isrc: isrc, knownAlbum: knownAlbum)

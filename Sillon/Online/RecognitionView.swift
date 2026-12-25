@@ -9,7 +9,7 @@ struct RecognitionView: View {
 
     init(tracks: [Track]) {
         #if DEBUG
-        let recognition = CaptureScenario.demoSongs.map { TrackRecognition(tracks: tracks, listen: $0) } ?? TrackRecognition(tracks: tracks)
+        let recognition = CaptureScenario.demoSongs.map { TrackRecognition(tracks: tracks, listen: $0) { _ in CaptureScenario.demoCover } } ?? TrackRecognition(tracks: tracks)
         #else
         let recognition = TrackRecognition(tracks: tracks)
         #endif
@@ -90,7 +90,7 @@ private struct RecognitionRow: View {
                     Text("\(track.saved.url.lastPathComponent) · \(Formats.time(track.info.duration))").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 16)
-                RecognitionStatus(status: status, heard: recognition.heard[track.id])
+                RecognitionStatus(status: status, file: track.saved.url)
             }
             if let completed {
                 ChangeLines(lines: BatchChange.lines(from: track.edited, to: completed))
@@ -106,7 +106,6 @@ private struct RecognitionRow: View {
     @ViewBuilder private func note(_ status: TrackRecognition.Status) -> some View {
         switch status {
         case .found: Text("Rien à compléter.")
-        case .unlisted: Text("MusicBrainz ne connaît pas ce morceau : recopie toi-même ce qui te sert.")
         case .failed(let reason): Label(reason, systemImage: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
         case .waiting, .listening, .unknown: EmptyView()
         }
@@ -116,26 +115,29 @@ private struct RecognitionRow: View {
 /// Où en est l'écoute d'un morceau, et ce que Shazam y a reconnu.
 private struct RecognitionStatus: View {
     let status: TrackRecognition.Status
-    let heard: HeardSong?
+    let file: URL
 
     var body: some View {
-        HStack(spacing: 10) {
-            if let heard { song(heard) }
-            switch status {
-            case .waiting: Text("En attente").foregroundStyle(.tertiary)
-            case .listening: ProgressView().controlSize(.small).accessibilityLabel("Écoute en cours")
-            case .unknown: Text("Inconnu de Shazam").foregroundStyle(.secondary)
-            // Le reste se lit sous le titre.
-            case .found, .unlisted, .failed: EmptyView()
-            }
+        switch status {
+        case .waiting: Text("En attente").foregroundStyle(.tertiary)
+        case .listening: ProgressView().controlSize(.small).accessibilityLabel("Écoute en cours")
+        case .unknown: Text("Inconnu de Shazam").foregroundStyle(.secondary)
+        case .found(let song): found(song)
+        // La raison se lit sous le titre.
+        case .failed: EmptyView()
         }
     }
 
-    private func song(_ heard: HeardSong) -> some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            Text([heard.title, heard.artist].filter { !$0.isEmpty }.joined(separator: " – ")).lineLimit(1).textSelection(.enabled)
-            // La licence de ShazamKit demande ce lien partout où un résultat s'affiche.
-            if let link = heard.link { Link("Écouter sur Apple Music", destination: link).font(.caption) }
+    private func found(_ song: OnlineSong) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .trailing, spacing: 1) {
+                Text([song.title, song.artist].filter { !$0.isEmpty }.joined(separator: " – ")).lineLimit(1).textSelection(.enabled)
+                if song.coverURL != nil, song.cover == nil {
+                    Text("Pochette non téléchargée").font(.caption).foregroundStyle(.secondary)
+                }
+                if let link = song.link { Link("Écouter sur Apple Music", destination: link).font(.caption) }
+            }
+            if let cover = song.cover { ArtworkView(artwork: cover, url: file, side: 40, radius: 5) }
         }
     }
 }

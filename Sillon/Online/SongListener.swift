@@ -1,14 +1,6 @@
 import AVFAudio
+import MusicKit
 import ShazamKit
-
-/// Ce que Shazam reconnaît dans un fichier : de quoi retrouver le morceau, pas de quoi remplir ses tags.
-/// La licence d'Apple interdit de recopier ces données, et veut un lien vers Apple Music là où on les montre.
-nonisolated struct HeardSong: Equatable, Sendable {
-    var title: String
-    var artist: String
-    var isrc = ""
-    var link: URL?
-}
 
 /// Fait écouter des extraits d'un fichier à Shazam. Seule leur empreinte part, jamais le son.
 nonisolated enum SongListener {
@@ -32,7 +24,7 @@ nonisolated enum SongListener {
     private static let attempts = 8
 
     /// Le morceau reconnu, ou `nil` si aucun extrait n'en rappelle un.
-    @concurrent static func listen(to file: URL) async throws -> HeardSong? {
+    @concurrent static func listen(to file: URL) async throws -> OnlineSong? {
         guard let input = try? AVAudioFile(forReading: file) else { throw Failure.unreadable }
         let duration = Double(input.length) / input.processingFormat.sampleRate
         guard duration >= shortest else { throw Failure.tooShort }
@@ -67,10 +59,10 @@ nonisolated enum SongListener {
         return generator.signature()
     }
 
-    private static func ask(_ signature: SHSignature) async throws -> HeardSong? {
+    private static func ask(_ signature: SHSignature) async throws -> OnlineSong? {
         for attempt in 1...attempts {
             switch await SHSession().result(from: signature) {
-            case .match(let match): return match.mediaItems.first.flatMap(HeardSong.init)
+            case .match(let match): return match.mediaItems.first.flatMap(OnlineSong.init)
             case .noMatch: return nil
             case .error(let error, _):
                 try Task.checkCancellation()
@@ -88,9 +80,30 @@ nonisolated enum SongListener {
     }
 }
 
-nonisolated extension HeardSong {
+nonisolated extension OnlineSong {
     init?(_ item: SHMediaItem) {
         guard let title = item.title, !title.isEmpty else { return nil }
-        self.init(title: title, artist: item.artist ?? "", isrc: item.isrc ?? "", link: item.appleMusicURL)
+        self.init(title: title, artist: item.artist ?? "", isrc: item.isrc ?? "")
+        genre = Self.genre(item.genres)
+        link = item.appleMusicURL
+        coverURL = item.artworkURL
+        // Présent quand le morceau est sur Apple Music : lui seul connaît l'album.
+        guard let song = item.songs.first else { return }
+        album = Self.albumTitle(song.albumTitle ?? "")
+        composer = song.composerName ?? ""
+        number = song.trackNumber ?? 0
+        // « Disque 1 » n'apprend rien : la plupart des albums n'en ont qu'un.
+        disc = song.discNumber.flatMap { $0 > 1 ? $0 : nil } ?? 0
+        date = song.releaseDate?.formatted(.iso8601.year().month().day()) ?? ""
+        if let artwork = song.artwork {
+            let side = min(1200, max(artwork.maximumWidth, 1))
+            coverURL = artwork.url(width: side, height: side) ?? coverURL
+        }
     }
+
+    /// Le premier genre est le plus précis. « Musique » les coiffe tous et ne dit rien.
+    static func genre(_ names: [String]) -> String { names.first { !["Musique", "Music"].contains($0) } ?? "" }
+
+    /// Apple Music ajoute la nature du disque au titre : « Le Phare - Single ».
+    static func albumTitle(_ title: String) -> String { title.replacing(/\ - (EP|Single)$/, with: "") }
 }

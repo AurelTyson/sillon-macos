@@ -1,18 +1,32 @@
 import Foundation
+import TagKit
 
-/// Un morceau retrouvé sur MusicBrainz, avec l'album d'où il vient le plus vraisemblablement.
+/// Un morceau reconnu en ligne, avec l'album d'où il vient le plus vraisemblablement. Un texte vide ou un 0 : on ne sait pas.
 nonisolated struct OnlineSong: Equatable, Sendable {
     var title: String
     var artist: String
     var isrc = ""
     var album = ""
     var albumArtist = ""
+    var composer = ""
+    var genre = ""
     var date = ""
-    /// 0 quand on ne le sait pas.
     var number = 0
     var total = 0
-    /// 0 pour un album d'un seul disque.
+    /// 0 aussi pour un album d'un seul disque.
     var disc = 0
+    /// Le morceau sur Apple Music.
+    var link: URL?
+    var coverURL: URL?
+    var cover: Artwork?
+
+    /// Ajoute l'album trouvé ailleurs, sans toucher à ce qu'on sait déjà.
+    mutating func addAlbum(from other: OnlineSong) {
+        (album, albumArtist) = (other.album, other.albumArtist)
+        (number, total, disc) = (other.number, other.total, other.disc)
+        if date.isEmpty { date = other.date }
+        if isrc.isEmpty { isrc = other.isrc }
+    }
 }
 
 nonisolated extension MusicBrainz {
@@ -100,8 +114,8 @@ nonisolated extension OnlineSong {
         if let all = release.trackCount, all > total { disc = medium.position ?? 0 }
     }
 
-    /// L'enregistrement qui ressemble le plus à ce que Shazam a entendu, ou `nil` si aucun n'est convaincant.
-    static func best(of recordings: [MusicBrainz.Recording], for heard: HeardSong, duration: Double) -> MusicBrainz.Recording? {
+    /// L'enregistrement qui ressemble le plus au morceau reconnu, ou `nil` si aucun n'est convaincant.
+    static func best(of recordings: [MusicBrainz.Recording], for heard: OnlineSong, duration: Double) -> MusicBrainz.Recording? {
         let title = TrackMatcher.Fingerprint(heard.title), artist = TrackMatcher.Fingerprint(heard.artist)
         let alike = recordings.filter { recording in
             title.similarity(to: .init(recording.title ?? "")) > 0.75 && artist.similarity(to: .init(MusicBrainz.name(recording.credit))) > 0.6

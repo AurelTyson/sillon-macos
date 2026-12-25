@@ -181,9 +181,7 @@ final class AlbumCompletion {
             set(.barcode, release.barcode)
             set(.isrc, track.isrc)
         }
-        if parts.contains(.cover), let cover, replaces || tags.artworks.isEmpty {
-            tags.artworks = [cover] + tags.artworks.filter { $0.kind != .frontCover }
-        }
+        if parts.contains(.cover), let cover { tags.fill(cover, replacing: replaces) }
     }
 
     // MARK: - Ce qu'on sait déjà

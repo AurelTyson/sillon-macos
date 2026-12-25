@@ -4708,16 +4708,6 @@
         }
       }
     },
-    "MusicBrainz ne connaît pas ce morceau : recopie toi-même ce qui te sert." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MusicBrainz doesn’t know this track: copy what you need by hand."
-          }
-        }
-      }
-    },
     "n’est pas" : {
       "localizations" : {
         "en" : {
@@ -5346,6 +5336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artwork"
+          }
+        }
+      }
+    },
+    "Pochette non téléchargée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork not downloaded"
           }
         }
       }
