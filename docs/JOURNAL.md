@@ -26,6 +26,8 @@
 
 **Pas de conversion audio.** Convertir un FLAC en MP3 demande un encodeur que macOS n'a pas. L'app prévient et propose de ne copier que les MP3.
 
+**Version 1.1.0, le même jour.** La 1.0.0 téléchargée depuis GitHub a trouvé et installé la 1.1.0 toute seule : la chaîne de mise à jour marche pour de vrai.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
