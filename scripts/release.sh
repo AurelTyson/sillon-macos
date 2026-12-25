@@ -1,0 +1,65 @@
+#!/bin/zsh
+# Prépare une version à publier : app compilée, archive signée pour Sparkle et flux de mises à jour.
+# Ne publie rien : les commandes à lancer ensuite s'affichent à la fin.
+#
+#   scripts/release.sh 1.1.0
+#
+# Facultatif : NOTARY_PROFILE, le profil créé par « xcrun notarytool store-credentials ».
+set -euo pipefail
+cd "${0:A:h}/.."
+
+version="${1:?Usage : scripts/release.sh 1.1.0}"
+[[ "$version" =~ '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ]] || { echo "Version attendue sous la forme 1.2.3"; exit 1; }
+[[ -z "$(git status --porcelain)" ]] || { echo "Des changements ne sont pas dans git : commite-les d'abord."; exit 1; }
+build="$(git rev-list --count HEAD)"
+repository="AurelTyson/sillon-macos"
+out="dist/$version"
+notes="docs/versions/$version.md"
+[[ -f "$notes" ]] || { echo "Il manque les nouveautés de cette version : $notes"; exit 1; }
+rm -rf "$out"; mkdir -p "$out"
+
+echo "→ Compilation de Sillon $version ($build)"
+archive=".build/Sillon.xcarchive"
+rm -rf "$archive" .build/export
+xcodebuild archive -project Sillon.xcodeproj -scheme Sillon -configuration Release -derivedDataPath .build/xcode \
+    -archivePath "$archive" MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" > .build/release.log 2>&1 \
+    || { grep error: .build/release.log | sort -u; exit 1; }
+
+if security find-identity -v -p codesigning | grep -q "Developer ID Application.*(A6GX9BV832)"; then
+    echo "→ Signature Developer ID"
+    cat > .build/export.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>method</key><string>developer-id</string><key>teamID</key><string>A6GX9BV832</string></dict></plist>
+PLIST
+    xcodebuild -exportArchive -archivePath "$archive" -exportPath .build/export -exportOptionsPlist .build/export.plist >> .build/release.log 2>&1
+    app=".build/export/Sillon.app"
+    if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+        echo "→ Notarisation"
+        ditto -c -k --keepParent "$app" .build/notarisation.zip
+        xcrun notarytool submit .build/notarisation.zip --keychain-profile "$NOTARY_PROFILE" --wait
+        xcrun stapler staple "$app"
+    else
+        echo "⚠︎ NOTARY_PROFILE absent : app non notarisée, macOS la bloquera chez les autres."
+    fi
+else
+    echo "⚠︎ Pas de certificat Developer ID : cette version ne s'ouvrira sans avertissement que sur ce Mac."
+    app="$archive/Products/Applications/Sillon.app"
+fi
+codesign --verify --deep --strict "$app"
+
+echo "→ Archive et flux"
+ditto -c -k --sequesterRsrc --keepParent "$app" "$out/Sillon-$version.zip"
+cp "$notes" "$out/Sillon-$version.md"
+# macOS demande une fois l'accès à la clé « sillon » du trousseau.
+.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast --account sillon --embed-release-notes \
+    --download-url-prefix "https://github.com/$repository/releases/download/v$version/" \
+    --link "https://github.com/$repository" "$out"
+rm "$out/Sillon-$version.md"
+
+cat <<FIN
+
+Prêt dans $out. Pour publier :
+  git tag v$version && git push origin main v$version
+  gh release create v$version $out/* --title "Sillon $version" --notes-file $notes
+FIN

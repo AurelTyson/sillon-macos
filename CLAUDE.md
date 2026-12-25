@@ -1,0 +1,25 @@
+# Sillon
+
+App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum. Projet personnel, équipe `A6GX9BV832`.
+
+## Repères
+
+- `TagKit/` : le moteur, un paquet Swift sans interface ni dépendance. Lecture et écriture des tags, M3U, modèles de noms, traitement par lot. `tagtool` l'expose en ligne de commande.
+- `Sillon/Model/` : `Library` (morceaux, playlists, annulation, enregistrement), `Browser` (ce que montre la fenêtre), `TrackFiles` (travail sur le disque).
+- `Sillon/App/AppModel.swift` : actions partagées par les menus, la barre d'outils et les menus contextuels.
+- `docs/JOURNAL.md` : choix faits et pourquoi.
+
+## Règles
+
+- Commentaires, documentation, textes affichés et commits en français ; identifiants en anglais.
+- L'app est isolée au `MainActor` par défaut. Les valeurs du modèle sont `nonisolated`, le travail sur les fichiers passe par `@concurrent`.
+- Une modification passe par `Library.edit`, `type` ou `apply` : ces méthodes gèrent l'annulation et l'état « non enregistré ».
+- `TrackRow.fileURL` est le fichier sur le disque, `url` celui qu'il aura après l'enregistrement. Lire un fichier passe toujours par `fileURL`.
+- Le moteur ne réécrit que ce qui a changé, et garde tout ce qu'il ne comprend pas. Toute écriture est atomique.
+- La clé privée Sparkle est dans le trousseau, compte `sillon`. Elle n'entre jamais dans le dépôt.
+
+## Vérifier
+
+- `scripts/test.sh` avant chaque commit.
+- `scripts/verify-with-mutagen.sh` après un changement dans l'écriture des tags : mutagen relit nos fichiers.
+- `scripts/capture.sh` pour voir l'interface. `scripts/test-update.sh` après un changement qui touche Sparkle ou la fermeture de l'app.
