@@ -34,7 +34,7 @@ for name in "$@"; do
     # Chaque état a sa bibliothèque : ils peuvent tourner en même temps.
     library=".build/captures/$file"
     rm -rf "$library"; mkdir -p "$library"
-    demo=(-demo "$PWD/.build/demo"); [[ "$scenario" == vide ]] && demo=()
+    demo=(-demo "$PWD/.build/demo"); [[ "$scenario" == vide || "$scenario" == didacticiel* ]] && demo=()
     [[ "$scenario" == ranger* ]] && { mess_up "$library-vrac/Musique"; demo=(-demo "$PWD/$library-vrac/Musique"); }
     perl -e 'alarm 40; exec @ARGV' "$app" -capture "$out/$file.png" -scenario "$scenario" -style "$style" \
         -ongletEditeur "$tab" -libraryFolder "$PWD/$library" "${demo[@]}" -ApplePersistenceIgnoreState YES 2>/dev/null | grep Capture || echo "$file : échec" &

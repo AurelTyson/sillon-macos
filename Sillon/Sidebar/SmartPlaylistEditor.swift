@@ -34,6 +34,7 @@ struct SmartPlaylistEditor: View {
             }
             Divider()
             HStack {
+                GuideLink(.playlists)
                 Spacer()
                 Button("Annuler", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Enregistrer") {

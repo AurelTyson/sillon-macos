@@ -33,28 +33,15 @@ L'app est signée et notarisée par Apple. Ensuite, elle se met à jour toute se
 
 Rien n'est écrit dans les fichiers avant d'enregistrer (⌘S), et tout s'annule avec ⌘Z. Seule exception : « Ranger » déplace les fichiers tout de suite, et ⌘Z puis ⌘S les ramènent.
 
-### Sur un baladeur
+## Mode d'emploi
 
-- Les morceaux sont copiés dans l'ordre, car beaucoup de lecteurs les jouent dans l'ordre où ils ont été écrits.
-- Les tags des MP3 y sont écrits en ID3v2.3, que tous les lecteurs comprennent. Les fichiers du Mac ne changent pas.
-- Sillon ne remplace et ne supprime que ce qu'il a copié. Il s'en souvient grâce à un fichier caché, `.sillon.json`, posé à côté des morceaux.
-- Une copie interrompue reprend où elle en était.
-- L'audio n'est pas converti : un FLAC reste un FLAC. Une option permet de ne copier que les MP3.
+Au premier lancement, un court didacticiel fait essayer Sillon sur des morceaux d'exemple. On le revoit par le menu **Aide › Revoir le didacticiel**.
 
-## Raccourcis
+Le [guide de Sillon](Sillon/Resources/Guide.md) explique tout, des premiers pas aux [raccourcis](Sillon/Resources/Guide.md#raccourcis). Il s'ouvre aussi dans l'app avec ⌘?, et le bouton « ? » d'une fenêtre mène au bon chapitre.
 
-| Touches | Action |
+| Le didacticiel | Le guide |
 | --- | --- |
-| ⌘O | Ajouter des morceaux, des dossiers ou des playlists |
-| ⌘S | Écrire les modifications dans les fichiers |
-| ⌘B | Traitement par lot |
-| ⌘E, ⇧⌘E | Exporter la vue, ou toutes les playlists |
-| ⇧⌘L | Ranger la bibliothèque |
-| ⇧⌘D | Copier sur un baladeur |
-| ⇧⌘C, ⇧⌘V | Copier et coller les tags |
-| ⌃⌘0 à ⌃⌘5 | Noter |
-| Espace | Lire ou mettre en pause |
-| ⌥⌘I | Afficher ou masquer l'éditeur |
+| ![Trois morceaux d'exemple à modifier](docs/captures/didacticiel-3.png) | ![Le chapitre sur le traitement par lot](docs/captures/guide-batch.png) |
 
 ## Compiler
 

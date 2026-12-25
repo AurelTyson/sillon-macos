@@ -38,20 +38,27 @@ struct MainView: View {
                 return
             }
             #endif
-            await library.load()
+            await app.start()
         }
         .onChange(of: library.revision, initial: true) { browser.update() }
         .onChange(of: undoManager, initial: true) { library.undoManager = undoManager }
-        .sheet(item: $app.sheet) { sheet in
+        .sheet(item: $app.sheet, onDismiss: sheetDismissed) { sheet in
             switch sheet {
             case .batch(let ids, let operations): BatchView(ids: ids, operations: operations).environment(app)
             case .export(let items): ExportView(items: items).environment(app)
             case .smartPlaylist(let list): SmartPlaylistEditor(list: list).environment(app)
             case .organize(let folder): OrganizeView(folder: folder).environment(app)
             case .device: DeviceView().environment(app)
+            case .tutorial: TutorialView().environment(app)
             }
         }
         .sheet(item: $library.report) { ReportView(report: $0) }
+    }
+
+    /// La feuille est encore à l'écran à ce moment : un panneau ouvert tout de suite la figerait là.
+    /// On attend le tour suivant de la boucle d'événements. Une `Task` bloquerait le fil principal tant que le panneau est ouvert.
+    private func sheetDismissed() {
+        RunLoop.main.perform { [app] in MainActor.assumeIsolated { app.sheetClosed() } }
     }
 
     /// Glisser un morceau du tableau vers une playlist ne doit pas proposer de l'ajouter.
@@ -180,6 +187,7 @@ private struct WelcomeView: View {
             Text("Dépose ici des morceaux, des dossiers ou des playlists M3U.\nMP3, M4A, FLAC, WAV et AIFF.")
         } actions: {
             Button("Choisir des fichiers…") { app.chooseFiles() }.buttonStyle(.glassProminent).controlSize(.large)
+            Button("Voir le didacticiel") { app.sheet = .tutorial }.buttonStyle(.glass).controlSize(.large)
         }
     }
 }

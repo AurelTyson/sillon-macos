@@ -164,6 +164,7 @@ struct DeviceView: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
+            GuideLink(.device)
             if app.library.dirtyCount > 0, !device.isCopying, device.outcome == nil {
                 Label("Des modifications ne sont pas enregistrées : la copie prend les fichiers tels qu’ils sont sur le disque.", systemImage: "info.circle")
                     .font(.caption).foregroundStyle(.secondary)

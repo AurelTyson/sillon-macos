@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 enum CaptureScenario {
     private static var defaults: UserDefaults { .standard }
 
-    private static let settingsTitle = "Réglages"
+    private static let settingsTitle = "Réglages", guideTitle = "Guide de Sillon"
 
     static var isRequested: Bool { defaults.string(forKey: "capture") != nil }
 
@@ -19,15 +19,17 @@ enum CaptureScenario {
         let library = app.library, browser = app.browser
         NSApp.appearance = NSAppearance(named: defaults.string(forKey: "style") == "Dark" ? .darkAqua : .aqua)
         drawAsActive()
-        await library.load()
+        let scenario = defaults.string(forKey: "scenario") ?? "morceaux"
+        // Le didacticiel doit s'ouvrir de lui-même, comme au premier lancement.
+        if scenario.hasPrefix("didacticiel") { await app.start() } else { await library.load() }
         if let demo = defaults.string(forKey: "demo"), library.tracks.isEmpty {
             await library.add([URL(filePath: demo, directoryHint: .isDirectory)])
             seedPlaylists(library)
         }
         browser.update()
-        let scenario = defaults.string(forKey: "scenario") ?? "morceaux"
         prepare(scenario, app)
         try? await Task.sleep(for: .seconds(2.5))
+        await visit(scenario, app)
         if scenario.hasSuffix("-fini") {
             pressReturn()
             try? await Task.sleep(for: .seconds(4))
@@ -59,6 +61,34 @@ enum CaptureScenario {
         if !sheet.performKeyEquivalent(with: event) { print("Capture : la feuille n’a pas pris la touche Retour") }
     }
 
+    /// Ce qui se parcourt au lieu de se préparer : les pages du didacticiel, et le guide ouvert par ses vraies commandes.
+    private static func visit(_ scenario: String, _ app: AppModel) async {
+        if scenario.hasPrefix("didacticiel-"), let page = Int(scenario.dropFirst("didacticiel-".count)) {
+            for number in 2..<max(3, page + 1) {
+                pressReturn()
+                try? await Task.sleep(for: .seconds(1))
+                // Le champ doit avoir pris le curseur tout seul.
+                if number == 3 { (NSApp.windows.compactMap(\.attachedSheet).first?.firstResponder as? NSTextView)?.insertText("Marée haute", replacementRange: .init()) }
+            }
+            try? await Task.sleep(for: .seconds(1))
+        } else if scenario.hasPrefix("guide") {
+            guard let help = NSApp.mainMenu?.items.last?.submenu else { return print("Capture : menu Aide introuvable") }
+            print("Capture : menu \(help.title) : \(help.items.map(\.title))")
+            help.performActionForItem(at: help.indexOfItem(withTitle: guideTitle))
+            if let topic = GuideTopic.allCases.first(where: { scenario == "guide-\($0)" }) { app.guideTopic = topic }
+            try? await Task.sleep(for: .seconds(2))
+        } else if scenario.hasSuffix("-aide") {
+            func helpButton(in view: NSView?) -> NSButton? {
+                guard let view else { return nil }
+                if let button = view as? NSButton, button.bezelStyle == .helpButton { return button }
+                return view.subviews.lazy.compactMap { helpButton(in: $0) }.first
+            }
+            guard let button = helpButton(in: NSApp.windows.compactMap(\.attachedSheet).first?.contentView) else { return print("Capture : bouton d’aide introuvable") }
+            button.performClick(nil)
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
     private static func ids(_ library: Library, _ matches: (TrackRow) -> Bool) -> [UUID] {
         library.tracks.map(\.row).filter(matches).sorted { $0.albumOrder < $1.albumOrder }.map(\.id)
     }
@@ -85,7 +115,7 @@ enum CaptureScenario {
         case "doublons": browser.section = .duplicates
         case "plusieurs":
             browser.selection = Set(ids(library) { $0.album == "Marée haute" })
-        case "lot":
+        case "lot", "lot-aide":
             browser.section = .incomplete
             app.showBatch([
                 .readFileName(pattern: "{piste} - {artiste} - {titre}"),
@@ -103,6 +133,7 @@ enum CaptureScenario {
             app.showDevice()
             if let card = defaults.string(forKey: "carte") { app.device.destination = URL(filePath: card, directoryHint: .isDirectory) }
         case "vide": break
+        case _ where scenario.hasPrefix("didacticiel") || scenario.hasPrefix("guide"): break
         case "reglages":
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView().environment(app)))
             window.title = settingsTitle
@@ -115,8 +146,8 @@ enum CaptureScenario {
     private static func capture(to url: URL) async {
         do {
             let content = try await SCShareableContent.currentProcess
-            let settings = NSApp.windows.first { $0.title == settingsTitle }
-            let main = settings ?? NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.titled) && $0.sheetParent == nil }
+            let other = NSApp.windows.first { $0.isVisible && [settingsTitle, guideTitle].contains($0.title) }
+            let main = other ?? NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.titled) && $0.sheetParent == nil }
             guard let main, let window = content.windows.first(where: { $0.windowID == CGWindowID(main.windowNumber) }) else {
                 return print("Capture : fenêtre introuvable, vues : \(NSApp.windows.map(\.title)), \(content.windows.map(\.windowID))")
             }

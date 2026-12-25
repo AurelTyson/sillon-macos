@@ -14,6 +14,7 @@ final class AppModel {
         case smartPlaylist(SmartPlaylist)
         case organize(URL)
         case device
+        case tutorial
 
         var id: String {
             switch self {
@@ -22,6 +23,7 @@ final class AppModel {
             case .smartPlaylist(let list): list.id.uuidString
             case .organize: "organize"
             case .device: "device"
+            case .tutorial: "tutorial"
             }
         }
     }
@@ -33,18 +35,38 @@ final class AppModel {
     let device = DeviceSync()
 
     var sheet: Sheet?
+    /// À faire une fois la feuille refermée, comme ouvrir un panneau.
+    @ObservationIgnored var afterSheet: (() -> Void)?
+    /// Chapitre affiché dans la fenêtre du guide.
+    var guideTopic = GuideTopic.start
     var showsInspector = UserDefaults.standard.object(forKey: "showsInspector") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showsInspector, forKey: "showsInspector") }
     }
     /// Playlist dont le nom est en cours de saisie dans la barre latérale.
     var renamedPlaylist: UUID?
     private(set) var clipboard: AudioTags?
+    @ObservationIgnored private var hasStarted = false
 
     init(folder: URL = UserDefaults.standard.string(forKey: "libraryFolder").map { URL(filePath: $0) } ?? LibraryStorage.defaultFolder) {
         library = Library(folder: folder)
         browser = Browser(library: library)
         player = Player(library: library)
         library.writeOptions = { Preferences.writeOptions }
+    }
+
+    /// Au lancement : lit la bibliothèque et, la toute première fois, montre le didacticiel.
+    func start() async {
+        await library.load()
+        // Fermer puis rouvrir la fenêtre repasse par ici.
+        guard !hasStarted else { return }
+        hasStarted = true
+        if library.isNew, sheet == nil { sheet = .tutorial }
+    }
+
+    func sheetClosed() {
+        let action = afterSheet
+        afterSheet = nil
+        action?()
     }
 
     // MARK: - Fichiers

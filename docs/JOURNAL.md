@@ -30,6 +30,10 @@
 
 **Notarisation (1.1.1).** Avec plusieurs équipes sur le même compte Apple, Xcode n'arrivait pas à créer le certificat Developer ID : il a été demandé depuis Trousseaux d'accès et créé sur developer.apple.com, en y choisissant l'équipe. `release.sh` s'arrête si Apple refuse l'app ou si macOS ne l'accepte pas.
 
+**Guide et didacticiel (1.2.0).** Le guide est un seul fichier Markdown, `Guide.md` : l'app l'affiche et GitHub aussi, donc rien n'est écrit deux fois. Des tests vérifient que chaque lien mène quelque part et que les raccourcis annoncés existent dans les menus. Le didacticiel fait essayer au lieu de montrer : il passe par le vrai moteur, sur des morceaux qui n'ont pas de fichier. Il s'ouvre quand aucune bibliothèque n'existe sur le disque, sans réglage à retenir : ceux qui ont déjà la leur ne sont pas dérangés.
+
+Un panneau d'ouverture ne se lance ni pendant `onDismiss` (la feuille reste figée derrière) ni dans une `Task` (le fil principal reste bloqué) : il attend le tour suivant de la boucle d'événements.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.

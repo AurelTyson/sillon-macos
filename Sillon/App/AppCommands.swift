@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AppCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
     let app: AppModel
 
     private var hasSelection: Bool { !app.browser.selection.isEmpty }
@@ -42,6 +43,15 @@ struct AppCommands: Commands {
         CommandGroup(after: .sidebar) {
             Button(app.showsInspector ? "Masquer l’éditeur" : "Afficher l’éditeur") { app.showsInspector.toggle() }
                 .keyboardShortcut("i", modifiers: [.command, .option])
+        }
+        CommandGroup(replacing: .help) {
+            Button("Guide de Sillon") { openWindow(id: GuideView.windowID) }.keyboardShortcut("?")
+            Button("Revoir le didacticiel") {
+                openWindow(id: SillonApp.mainWindowID)
+                app.sheet = .tutorial
+            }
+            // Une autre feuille ouverte peut contenir un travail en cours.
+            .disabled(app.sheet != nil)
         }
         CommandMenu("Morceau") {
             Button(app.player.isPlaying ? "Pause" : "Lire") {

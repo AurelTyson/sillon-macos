@@ -8,6 +8,7 @@ App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum
 - `Sillon/Model/` : `Library` (morceaux, playlists, annulation, enregistrement), `Browser` (ce que montre la fenêtre), `TrackFiles` (travail sur le disque).
 - `Sillon/App/AppModel.swift` : actions partagées par les menus, la barre d'outils et les menus contextuels.
 - `Sillon/Organize/` : rangement des dossiers d'après les tags. `Sillon/Device/` : copie sur carte SD ou baladeur, avec son carnet `.sillon.json`.
+- `Sillon/Guide/` : le guide et le didacticiel. Le texte du guide est dans `Sillon/Resources/Guide.md`, lu par l'app et lisible sur GitHub.
 - `docs/JOURNAL.md` : choix faits et pourquoi.
 
 ## Règles
@@ -18,6 +19,7 @@ App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum
 - `TrackRow.fileURL` est le fichier sur le disque, `url` celui qu'il aura après l'enregistrement. Lire un fichier passe toujours par `fileURL`.
 - Le moteur ne réécrit que ce qui a changé, et garde tout ce qu'il ne comprend pas. Toute écriture est atomique.
 - Sur un support amovible, ne toucher qu'à ce que le carnet dit copié par Sillon, et passer par `FileStream` : il retire les « ._ » que macOS sème sur les disques FAT.
+- Ce qui change pour l'utilisateur change aussi dans `Guide.md`. Un nouveau chapitre s'ajoute à `GuideTopic`.
 - La clé privée Sparkle est dans le trousseau, compte `sillon`. Elle n'entre jamais dans le dépôt.
 
 ## Vérifier

@@ -34,8 +34,9 @@ nonisolated final class LibraryStorage: Sendable {
 
     static var defaultFolder: URL { .applicationSupportDirectory.appending(path: "Sillon") }
 
-    @concurrent func load() async throws -> LibraryArchive {
-        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return LibraryArchive() }
+    /// `nil` quand il n'y a encore rien sur le disque.
+    @concurrent func load() async throws -> LibraryArchive? {
+        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return nil }
         do {
             return try JSONDecoder().decode(LibraryArchive.self, from: Data(contentsOf: file))
         } catch {

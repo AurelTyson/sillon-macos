@@ -28,6 +28,8 @@ final class Library {
     private(set) var revision = 0
     private(set) var dirtyCount = 0
     private(set) var isLoaded = false
+    /// Aucune bibliothèque n'attendait sur le disque : l'app sert pour la première fois.
+    private(set) var isNew = false
     private(set) var activity: Activity?
     var report: Report?
 
@@ -36,6 +38,7 @@ final class Library {
     @ObservationIgnored private var ignoredPaths: Set<String> = []
     @ObservationIgnored private var positions: [UUID: Int] = [:]
     @ObservationIgnored private let storage: LibraryStorage
+    @ObservationIgnored private lazy var loading = Task { await loadArchive() }
     @ObservationIgnored private var archiveVersion = 0
     @ObservationIgnored private var pendingArchive: Task<Void, Never>?
     @ObservationIgnored private var typing: (key: String, before: [UUID: Snapshot])?
@@ -58,10 +61,14 @@ final class Library {
 
     // MARK: - Chargement
 
-    func load() async {
-        guard !isLoaded else { return }
+    /// Un fichier ouvert au lancement et la fenêtre demandent tous deux la bibliothèque : elle n'est lue qu'une fois.
+    func load() async { await loading.value }
+
+    private func loadArchive() async {
         do {
-            let archive = try await storage.load()
+            let stored = try await storage.load()
+            let archive = stored ?? LibraryArchive()
+            isNew = stored == nil
             tracks = archive.tracks.map {
                 Track(id: $0.id, snapshot: $0.snapshot, info: $0.info, fileSize: $0.fileSize, modified: $0.modified, added: $0.added)
             }

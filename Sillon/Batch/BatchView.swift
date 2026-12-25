@@ -41,6 +41,7 @@ struct BatchView: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
+            GuideLink(.batch)
             Toggle("Écrire aussitôt dans les fichiers", isOn: $savesFiles)
                 .help("Sinon, les modifications attendent ton enregistrement et s’annulent avec ⌘Z.")
             Spacer()

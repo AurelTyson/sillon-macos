@@ -1,0 +1,257 @@
+# Guide de Sillon
+
+Ce guide se lit aussi dans l’app : menu **Aide › Guide de Sillon**, ou ⌘?.
+
+## Premiers pas
+
+Sillon corrige et range les informations de ta musique : titres, artistes, pochettes, paroles. On les appelle des tags, et ils sont écrits dans les fichiers eux-mêmes. Toutes tes autres apps en profitent.
+
+1. **Ajoute ta musique.** Dépose un dossier dans la fenêtre, ou choisis-le avec ⌘O. Des morceaux seuls et des playlists M3U marchent aussi.
+2. **Corrige.** Sélectionne un ou plusieurs morceaux, et modifie leurs tags dans l’éditeur, à droite.
+3. **Enregistre.** Avec ⌘S, Sillon écrit tes modifications dans les fichiers. Avant ça, rien ne change sur le disque.
+
+### Où est ma musique ?
+
+Là où tu l’as mise. Sillon ne copie pas tes fichiers et ne les déplace pas, sauf si tu le lui demandes.
+
+Il retient les dossiers que tu ajoutes : ce sont les **dossiers suivis**, en bas de la barre latérale. Un morceau que tu y déposes plus tard apparaît tout seul quand tu reviens dans Sillon.
+
+### Quels fichiers ?
+
+MP3, M4A (AAC et Apple Lossless), FLAC, WAV et AIFF.
+
+### Revoir le didacticiel
+
+Il s’ouvre au premier lancement, et tu le retrouves dans le menu **Aide › Revoir le didacticiel**.
+
+## Parcourir la bibliothèque
+
+La barre latérale présente ta musique de plusieurs façons. **Morceaux** montre tout, et **Ajouts récents** les trente derniers jours. **Albums**, **Artistes** et **Genres** montrent des vignettes : un clic les sélectionne, un double-clic les ouvre.
+
+La recherche, en haut à droite, porte sur le titre, l’artiste, l’album, le genre, le compositeur, le commentaire et le nom du fichier. Les accents et les majuscules ne comptent pas.
+
+### Ce qui reste à faire
+
+La section **À ranger** rassemble ce qui demande ton attention :
+
+- **Non enregistrés** : les morceaux modifiés, pas encore écrits sur le disque.
+- **À compléter** : ceux à qui il manque un titre, un artiste, un album, un numéro de piste, un genre, une année ou une pochette. Les boutons du haut n’en gardent qu’une partie.
+- **Doublons** : même artiste, même titre, et une durée à trois secondes près.
+
+### Le tableau
+
+- Clique sur un en-tête pour trier.
+- Fais un clic droit sur les en-têtes pour choisir les colonnes : BPM, tonalité, débit, date d’ajout et d’autres sont cachées au départ.
+- Double-clique sur un morceau pour l’écouter. La barre d’espace lance la lecture et la met en pause.
+
+### Retirer des morceaux
+
+La touche Supprimer retire les morceaux choisis de la bibliothèque. Les fichiers restent sur ton Mac, et ⌘Z fait revenir les morceaux.
+
+Pour un dossier suivi, fais un clic droit sur son nom : tu peux arrêter de le suivre, avec ou sans ses morceaux.
+
+## Modifier les tags
+
+L’éditeur, à droite, agit sur toute la sélection. S’il est caché, ⌥⌘I le ramène.
+
+**Plusieurs morceaux à la fois :** ce que tu tapes va dans tous. « Valeurs multiples » signale un champ qui n’est pas le même partout. Tant que tu n’y touches pas, chaque morceau garde le sien.
+
+Quatre onglets se partagent le travail :
+
+- **Tags** : les champs courants, puis les détails, les crédits et l’ordre de tri. « Autres champs » montre ceux que Sillon ne connaît pas par leur nom, et permet d’en ajouter.
+- **Images** : la pochette et les autres images du morceau.
+- **Paroles** : le texte de la chanson.
+- **Fichier** : le nom du fichier, son format, son débit, sa taille.
+
+### Changer une pochette
+
+Dépose une image sur la pochette, depuis le Finder ou un navigateur. Tu peux aussi cliquer dessus pour choisir un fichier, ou faire un clic droit pour coller une image, l’enregistrer ou la retirer.
+
+### Copier les tags d’un morceau à l’autre
+
+⇧⌘C copie les tags du premier morceau sélectionné, et ⇧⌘V les colle dans la sélection. Ce qui est propre à un morceau n’est pas collé : titre, numéro de piste, paroles, note et code ISRC.
+
+### Noter
+
+Clique sur les étoiles, ou tape ⌃⌘1 à ⌃⌘5. ⌃⌘0 retire la note.
+
+## Enregistrer et annuler
+
+Une modification reste dans Sillon jusqu’à ce que tu enregistres avec ⌘S. En attendant, un point coloré la signale, et la rubrique **Non enregistrés** les rassemble.
+
+- ⌘Z annule la dernière action, ⇧⌘Z la rétablit. Une action sur mille morceaux s’annule d’un coup.
+- « Annuler les modifications », dans l’éditeur ou au clic droit, ramène un morceau à ce qui est sur le disque.
+- Si tu quittes avec des modifications en attente, Sillon te demande quoi en faire.
+
+Après un enregistrement, ⌘Z marche encore : il remet les anciennes valeurs, qu’il reste à enregistrer.
+
+Une seule commande agit tout de suite sur les fichiers : [Ranger](#ranger-les-dossiers).
+
+## Traiter par lot
+
+Pour corriger beaucoup de morceaux d’un coup, sélectionne-les et tape ⌘B. Sans sélection, le traitement porte sur tout ce qui est affiché.
+
+Ajoute une ou plusieurs étapes. Elles s’enchaînent de haut en bas, et l’aperçu montre en direct ce qui change. Rien n’est fait avant de cliquer sur **Appliquer**, et ⌘Z annule le tout.
+
+| Étape | Ce qu’elle fait |
+| --- | --- |
+| Remplir un champ | Écrit la même valeur partout. Elle peut contenir des jetons. |
+| Vider des champs | Efface les champs choisis. |
+| Copier un champ, Échanger deux champs | Déplace une valeur d’un champ à l’autre. |
+| Rechercher et remplacer | Dans un, plusieurs ou tous les champs texte, avec des expressions régulières si besoin. |
+| Changer la casse | Majuscule à chaque mot, au début, partout ou nulle part. |
+| Nettoyer | Espaces en trop, accents abîmés, tirets bas, « feat. », commentaires. |
+| Numéroter les pistes | Dans l’ordre affiché, en recommençant à chaque album si tu veux. |
+| Lire le nom du fichier | Remplit les tags d’après le nom du fichier. |
+| Renommer les fichiers | L’inverse : fabrique le nom d’après les tags. |
+| Mettre une pochette, Réduire les pochettes, Retirer les images | Agit sur les images. |
+
+« Lire le nom du fichier » et « Renommer les fichiers » s’appuient sur des [modèles de noms](#modèles-de-noms).
+
+### Garder une recette
+
+Une suite d’étapes qui te plaît se garde : **Recettes › Garder ces étapes…**. Elle sera là la prochaine fois.
+
+### Écrire tout de suite
+
+L’option **Écrire aussitôt dans les fichiers** enregistre sans attendre ⌘S.
+
+## Modèles de noms
+
+Un modèle décrit un nom de fichier avec des jetons entre accolades. `{piste} - {artiste} - {titre}` correspond à « 1 - Les Marées - Le Phare ».
+
+| Jeton | Valeur |
+| --- | --- |
+| `{titre}` | Titre |
+| `{artiste}` | Artiste |
+| `{artistealbum}` | Artiste de l’album |
+| `{album}` | Album |
+| `{piste}`, `{disque}` | Numéro de piste, numéro de disque |
+| `{annee}` | Année |
+| `{genre}` | Genre |
+| `{fichier}` | Nom actuel du fichier, quand on renomme |
+| `{ignorer}` | Partie à laisser de côté, quand on lit un nom |
+
+Le menu **Jetons**, à côté du champ, les propose tous.
+
+- `{piste:2}` écrit le numéro sur deux chiffres : 01, 02, 03.
+- Un `/` crée un dossier, ou lit celui où se trouve le fichier : `{artiste}/{album}/{piste:2} - {titre}`.
+- Un champ vide emporte son séparateur : sans numéro de piste, `{piste} - {titre}` donne « Le Phare ».
+
+Ces modèles servent aussi à [ranger les dossiers](#ranger-les-dossiers) et à [copier sur un baladeur](#copier-sur-un-baladeur).
+
+## Playlists
+
+⌘N crée une playlist vide, ⇧⌘N une playlist avec les morceaux sélectionnés. Tu peux ensuite glisser des morceaux sur son nom, ou directement depuis le Finder.
+
+Dans une playlist, glisse un morceau pour changer sa place. Si tu as trié le tableau par une colonne, quitte la playlist et reviens-y pour retrouver ton ordre.
+
+La touche Supprimer retire un morceau de la playlist, pas de la bibliothèque.
+
+### Playlists intelligentes
+
+⌥⌘N ouvre l’éditeur de règles. Une playlist intelligente se remplit toute seule avec les morceaux qui les respectent, par exemple « Note au moins 4 » et « Genre contient jazz ». Elle suit tes modifications au fur et à mesure.
+
+### Ouvrir une playlist M3U
+
+Dépose un fichier M3U ou M3U8 dans Sillon : la playlist et ses morceaux rejoignent ta bibliothèque. S’il manque des fichiers, Sillon les nomme.
+
+## Exporter en M3U
+
+⌘E exporte la sélection, ou tout ce qui est affiché quand rien n’est sélectionné. ⇧⌘E exporte toutes tes playlists.
+
+- **Fichier** : M3U8 convient presque partout. Choisis M3U pour un vieux lecteur qui affiche mal les accents.
+- **Chemins** : les chemins relatifs marchent encore quand on déplace la playlist avec sa musique. Les chemins absolus désignent un endroit précis de ton Mac.
+- **Pour Windows** : écrit les chemins comme Windows les attend.
+- **Copier aussi les morceaux** : pose la musique dans un dossier à côté de la playlist, prête à partir sur une clé.
+
+Pour remplir une carte ou une clé, [Copier sur un baladeur](#copier-sur-un-baladeur) va plus loin : il ne recopie que ce qui a changé.
+
+## Ranger les dossiers
+
+⇧⌘L range les fichiers d’un dossier suivi d’après leurs tags, par exemple `Les Marées/Marée haute/01 - Le Phare.mp3`. Choisis un modèle, ou écris le tien. L’aperçu montre où ira chaque morceau.
+
+**Cette commande déplace les fichiers tout de suite.** Pour revenir en arrière, tape ⌘Z puis ⌘S.
+
+- Les modifications en attente des morceaux déplacés sont enregistrées en même temps.
+- Seuls les morceaux bougent. Les images, textes et playlists M3U posés à côté restent en place.
+- Les dossiers devenus vides sont retirés.
+- Un morceau sans artiste, album ou titre reste où il est, sauf si tu coches **Ranger aussi les morceaux incomplets**.
+
+## Copier sur un baladeur
+
+⇧⌘D copie ta musique sur une carte SD, une clé ou un baladeur qui s’affiche comme un disque dans le Finder.
+
+1. Branche le support : il apparaît dans la liste. Tu peux aussi choisir un dossier.
+2. Choisis toute la bibliothèque, ou seulement quelques playlists.
+3. Vérifie l’aperçu, puis lance la copie.
+
+La fois suivante, seul ce qui a changé est recopié. Une copie interrompue reprend où elle en était.
+
+- **Tes fichiers sur le Mac ne changent pas.** Sur le support, Sillon ne remplace et ne supprime que ce qu’il a copié. Il s’en souvient grâce à un fichier caché, `.sillon.json`, posé à côté des morceaux.
+- **Tags pour anciens baladeurs** écrit les tags des MP3 en ID3v2.3, que presque tous les lecteurs comprennent.
+- **Retirer ce qui n’est plus dans la liste** garde le support identique à ton choix.
+- **Seulement les MP3** laisse de côté les autres formats. Sillon ne convertit pas l’audio : un FLAC reste un FLAC.
+
+La copie prend les fichiers tels qu’ils sont sur le disque : enregistre d’abord tes modifications avec ⌘S.
+
+## Réglages et mises à jour
+
+Tape ⌘, pour ouvrir les réglages.
+
+### Écriture
+
+- **Version des tags ID3** : par défaut, Sillon garde celle de chaque fichier. Choisis ID3v2.3 si un autoradio ou un vieux lecteur n’affiche pas tes tags.
+- **Ancien tag ID3v1** : un petit tag limité à 30 caractères par champ, que seuls de très vieux lecteurs utilisent.
+- **Garder la date de modification des fichiers** : utile si tu tries ta musique par date dans le Finder.
+
+### Mises à jour
+
+Sillon peut chercher une nouvelle version chaque jour, et l’installer sans demander. Pour vérifier tout de suite : menu **Sillon › Rechercher les mises à jour…**.
+
+## En cas de souci
+
+### Un morceau affiche un triangle jaune
+
+Son fichier a été déplacé, renommé ou supprimé en dehors de Sillon, ou son disque n’est pas branché. Fais un clic droit puis **Retrouver les fichiers absents…**, et montre le dossier où il se trouve.
+
+### Mon autoradio n’affiche pas les bons titres
+
+Choisis ID3v2.3 dans les réglages. Il ne sert que pour les prochains enregistrements : modifie les morceaux concernés, puis enregistre-les.
+
+### Des accents s’affichent mal, comme « Ã© »
+
+Dans le [traitement par lot](#traiter-par-lot), l’étape **Nettoyer** les répare.
+
+### Mes fichiers n’ont que leur nom, sans aucun tag
+
+L’étape **Lire le nom du fichier** du [traitement par lot](#traiter-par-lot) remplit les tags à partir du nom.
+
+### Un fichier modifié dans une autre app n’est pas à jour
+
+Sillon relit les fichiers quand tu reviens dans sa fenêtre. ⌘R le fait tout de suite.
+
+### Sauvegarder ma bibliothèque
+
+Les tags sont dans tes fichiers : une sauvegarde de ton dossier de musique les contient. Les playlists et les recettes sont dans `~/Library/Application Support/Sillon`, que Time Machine sauvegarde avec le reste.
+
+## Raccourcis
+
+| Touches | Action |
+| --- | --- |
+| ⌘O | Ajouter des morceaux, des dossiers ou des playlists |
+| ⌘S | Écrire les modifications dans les fichiers |
+| ⌘Z, ⇧⌘Z | Annuler, rétablir |
+| ⌘R | Relire les fichiers et les dossiers suivis |
+| ⌘B | Traiter par lot |
+| ⇧⌘C, ⇧⌘V | Copier et coller les tags |
+| ⌃⌘0 à ⌃⌘5 | Noter |
+| ⌘N, ⇧⌘N, ⌥⌘N | Nouvelle playlist : vide, avec la sélection, intelligente |
+| ⌘E, ⇧⌘E | Exporter la vue, ou toutes les playlists |
+| ⇧⌘L | Ranger un dossier |
+| ⇧⌘D | Copier sur un baladeur |
+| Espace, ⌘P | Lire ou mettre en pause |
+| ⌥⌘→, ⌥⌘← | Morceau suivant, morceau précédent |
+| ⇧⌘R | Afficher dans le Finder |
+| ⌥⌘I | Afficher ou masquer l’éditeur |
+| ⌘? | Ouvrir ce guide |

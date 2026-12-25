@@ -123,6 +123,7 @@ struct OrganizeView: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
+            GuideLink(.organize)
             if app.library.dirtyCount > 0 {
                 Label("Les modifications en attente des morceaux déplacés seront enregistrées aussi.", systemImage: "info.circle")
                     .font(.caption).foregroundStyle(.secondary)

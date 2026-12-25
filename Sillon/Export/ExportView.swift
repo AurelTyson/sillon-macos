@@ -73,6 +73,7 @@ struct ExportView: View {
             }
             Divider()
             HStack {
+                GuideLink(.export)
                 if let progress { ProgressView(value: progress).frame(width: 220) }
                 Spacer()
                 Button("Annuler", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)

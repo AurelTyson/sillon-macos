@@ -2,17 +2,28 @@ import SwiftUI
 
 @main
 struct SillonApp: App {
+    static let mainWindowID = "main"
+
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     private let app = AppModel.shared
 
     var body: some Scene {
-        Window("Sillon", id: "main") {
+        Window("Sillon", id: Self.mainWindowID) {
             MainView()
                 .environment(app)
                 .frame(minWidth: 900, minHeight: 520)
         }
         .defaultSize(width: 1360, height: 840)
         .commands { AppCommands(app: app) }
+
+        Window("Guide de Sillon", id: GuideView.windowID) {
+            GuideView().environment(app)
+        }
+        .defaultSize(width: 940, height: 680)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        // Le menu Aide l'ouvre déjà.
+        .commandsRemoved()
 
         Settings {
             SettingsView().environment(app)
