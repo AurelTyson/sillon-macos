@@ -31,8 +31,6 @@ L'app n'est pas encore notarisée par Apple : macOS la bloque au premier lanceme
 | **Exporter en M3U** | **Parcourir ses albums** |
 | ![Export de deux playlists](docs/captures/export-sombre.png) | ![Les albums en mode sombre](docs/captures/albums-sombre.png) |
 
-Ranger et copier sur un baladeur arriveront avec la version 1.1.0. D'ici là, il faut compiler le projet.
-
 Rien n'est écrit dans les fichiers avant d'enregistrer (⌘S), et tout s'annule avec ⌘Z. Seule exception : « Ranger » déplace les fichiers tout de suite, et ⌘Z puis ⌘S les ramènent.
 
 ### Sur un baladeur
@@ -73,8 +71,8 @@ scripts/capture.sh docs/captures album lot sombre:playlist   # refait des captur
 
 ## Publier une version
 
-1. Écrire les nouveautés dans `docs/versions/1.1.0.md` et commiter.
-2. Lancer `scripts/release.sh 1.1.0`. Le script compile, signe et prépare le flux Sparkle dans `dist/`, puis affiche les commandes qui publient.
+1. Écrire les nouveautés dans `docs/versions/1.2.0.md` et commiter.
+2. Lancer `scripts/release.sh 1.2.0`. Le script compile, signe et prépare le flux Sparkle dans `dist/`, puis affiche les commandes qui publient.
 
 `scripts/test-update.sh` essaie une vraie mise à jour en local, sans rien publier.
 
