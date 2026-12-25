@@ -38,6 +38,12 @@ La section **À ranger** rassemble ce qui demande ton attention :
 - **À compléter** : ceux à qui il manque un titre, un artiste, un album, un numéro de piste, un genre, une année ou une pochette. Les boutons du haut n’en gardent qu’une partie.
 - **Doublons** : même artiste, même titre, et une durée à trois secondes près.
 
+### Les statistiques
+
+**Statistiques** montre ta bibliothèque en chiffres : genres, décennies, artistes, formats, qualité du son, notes, et ce qui manque aux morceaux. Un clic sur une barre ouvre les morceaux qu’elle compte ; la flèche en haut à gauche ramène aux statistiques. La recherche s’y applique aussi : tape un artiste pour ne voir que ses chiffres.
+
+La qualité se lit d’après le format et le débit du fichier. Elle ne dit pas si un FLAC a été fabriqué à partir d’un MP3.
+
 ### Le tableau
 
 - Clique sur un en-tête pour trier.

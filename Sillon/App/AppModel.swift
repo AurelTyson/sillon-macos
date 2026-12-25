@@ -196,6 +196,8 @@ final class AppModel {
         case .albums: "Albums"
         case .artists: "Artistes"
         case .genres: "Genres"
+        case .statistics: "Statistiques"
+        case .facet(let facet): facet.label
         case .album(let key): key.title
         case .artist(let name), .genre(let name): name
         case .folder(let url): url.lastPathComponent

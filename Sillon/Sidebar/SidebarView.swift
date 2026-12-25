@@ -13,6 +13,7 @@ struct SidebarView: View {
                 item(.artists, "Artistes", "music.microphone")
                 item(.genres, "Genres", "guitars")
                 item(.recent, "Ajouts récents", "clock")
+                item(.statistics, "Statistiques", "chart.bar.xaxis")
             }
             Section("À ranger") {
                 item(.unsaved, "Non enregistrés", "pencil.circle").badge(app.library.dirtyCount)

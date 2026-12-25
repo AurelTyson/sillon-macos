@@ -71,6 +71,7 @@ struct MainView: View {
 
     private var subtitle: String {
         let browser = app.browser
+        if browser.section == .statistics { return Formats.tracks(browser.statistics.trackCount) }
         if browser.section.grouping != nil { return "\(browser.groups.count) \(browser.groups.count > 1 ? "éléments" : "élément")" }
         if browser.selection.count > 1 { return "\(browser.selection.count) sur \(Formats.tracks(browser.rowIDs.count))" }
         return Formats.tracks(browser.rowIDs.count)
@@ -87,6 +88,8 @@ private struct ContentArea: View {
                 WelcomeView()
             } else if app.browser.section.grouping != nil {
                 GroupGrid()
+            } else if app.browser.section == .statistics {
+                StatisticsView()
             } else {
                 TrackListView()
             }

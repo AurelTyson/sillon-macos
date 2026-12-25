@@ -7,9 +7,11 @@ import TagKit
 final class Browser {
     enum Section: Hashable {
         case tracks, recent, unsaved, incomplete, duplicates
-        case albums, artists, genres
+        case albums, artists, genres, statistics
         case album(AlbumKey), artist(String), genre(String)
         case folder(URL), playlist(UUID), smartPlaylist(UUID)
+        /// Une barre des statistiques : une décennie, un format, une note…
+        case facet(Facet)
 
         /// Rubriques présentées en vignettes.
         var grouping: Grouping? {
@@ -42,9 +44,11 @@ final class Browser {
 
     private(set) var rowIDs: [UUID] = []
     private(set) var groups: [Group] = []
+    /// Tenues à jour tant que la rubrique est ouverte.
+    private(set) var statistics = Statistics()
     private(set) var incompleteCount = 0
     private(set) var duplicateCount = 0
-    /// Rubrique d'où l'on a ouvert un album ou un artiste.
+    /// Rubrique d'où l'on a ouvert un album, un artiste ou une barre des statistiques.
     private(set) var parent: Section?
 
     @ObservationIgnored let library: Library
@@ -76,7 +80,7 @@ final class Browser {
     func open(_ section: Section) {
         let origin = self.section
         self.section = section
-        parent = origin.grouping == nil ? parent : origin
+        parent = origin.grouping == nil && origin != .statistics ? parent : origin
     }
 
     func goBack() {
@@ -87,7 +91,7 @@ final class Browser {
         library.endTyping()
         selection = []
         switch section {
-        case .album, .artist, .genre: break
+        case .album, .artist, .genre, .facet: break
         default: parent = nil
         }
         switch section {
@@ -113,6 +117,11 @@ final class Browser {
             return
         }
         groups = []
+        if section == .statistics {
+            statistics = Statistics(all.map(\.row).filter { $0.matches(search) })
+            rowIDs = []
+            return
+        }
         var rows = content(all, duplicates: duplicates).filter { $0.matches(search) }
         if section == .duplicates {
             rowIDs = rows.map(\.id)
@@ -125,7 +134,7 @@ final class Browser {
 
     private func content(_ all: [Track], duplicates: [TrackRow]) -> [TrackRow] {
         switch section {
-        case .tracks, .albums, .artists, .genres: return all.map(\.row)
+        case .tracks, .albums, .artists, .genres, .statistics: return all.map(\.row)
         case .recent:
             let limit = Date().addingTimeInterval(-30 * 86400)
             return all.map(\.row).filter { $0.added > limit }
@@ -138,6 +147,7 @@ final class Browser {
         case .album(let key): return all.map(\.row).filter { $0.albumKey == key }
         case .artist(let name): return all.map(\.row).filter { $0.albumKey.artist == name || $0.artist == name }
         case .genre(let name): return all.filter { $0.tags.list(.genre).contains(name) }.map(\.row)
+        case .facet(let facet): return all.map(\.row).filter(facet.matches)
         case .folder(let url):
             let prefix = url.path(percentEncoded: false)
             return all.map(\.row).filter { $0.url.path(percentEncoded: false).hasPrefix(prefix) }

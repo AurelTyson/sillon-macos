@@ -113,6 +113,10 @@ enum CaptureScenario {
         case "playlist":
             if let list = library.playlists.first { browser.section = .playlist(list.id) }
         case "completer": browser.section = .incomplete
+        case "statistiques": browser.section = .statistics
+        case "decennie":
+            browser.section = .statistics
+            browser.open(.facet(.decade(2010)))
         case "doublons": browser.section = .duplicates
         case "plusieurs":
             browser.selection = Set(ids(library) { $0.album == "Marée haute" })
