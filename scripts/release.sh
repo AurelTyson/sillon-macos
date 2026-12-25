@@ -56,6 +56,8 @@ cp "$notes" "$out/Sillon-$version.md"
     --download-url-prefix "https://github.com/$repository/releases/download/v$version/" \
     --link "https://github.com/$repository" "$out"
 rm "$out/Sillon-$version.md"
+# Sans la bonne clé, generate_appcast avertit seulement, et l'app refuserait la mise à jour.
+grep -q 'sparkle:edSignature=' "$out/appcast.xml" || { echo "✘ Flux non signé : rien à publier. Vérifie la clé « sillon » du trousseau."; rm -rf "$out"; exit 1; }
 
 cat <<FIN
 
