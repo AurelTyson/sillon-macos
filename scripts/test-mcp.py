@@ -38,7 +38,7 @@ async def main():
         hello = await session.initialize()
         check(f"Connecté à {hello.server_info.title} {hello.server_info.version}, protocole {hello.protocol_version}, en {time.time() - start:.1f} s", True)
         tools = (await session.list_tools()).tools
-        check(f"{len(tools)} outils : {', '.join(tool.name for tool in tools)}", len(tools) == 6)
+        check(f"{len(tools)} outils : {', '.join(tool.name for tool in tools)}", len(tools) == 7)
 
         async def call(tool, **arguments):
             result = await session.call_tool(tool, arguments)

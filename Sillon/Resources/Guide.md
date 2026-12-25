@@ -116,6 +116,22 @@ Une suite d’étapes qui te plaît se garde : **Recettes › Garder ces étapes
 
 L’option **Écrire aussitôt dans les fichiers** enregistre sans attendre ⌘S.
 
+## Compléter depuis Internet
+
+⇧⌘I cherche un album sur MusicBrainz, une base libre et gratuite, et propose ce qui manque à tes morceaux : titres, artistes, numéros, date, genre, label et pochette.
+
+1. Sélectionne un album. Avec plusieurs, Sillon les passe l’un après l’autre.
+2. Vérifie l’artiste et l’album cherchés. Sans tags, Sillon part du nom du dossier.
+3. Choisis une édition à gauche. Celles qui ont le bon nombre de pistes viennent en premier.
+4. Regarde l’avant et l’après, puis applique. Rien n’est écrit avant ⌘S, et ⌘Z annule.
+
+- **Ce qui manque** ne touche pas à ce que tu as déjà rempli. Les noms par défaut, comme « Piste 01 » ou « Unknown Artist », comptent comme vides.
+- **Tout, en remplaçant** reprend l’édition telle quelle. Le menu **Champs** choisit ce qui est repris.
+- Sillon reconnaît chaque piste à son titre, son numéro et sa durée. S’il se trompe, choisis la bonne dans la liste à droite du morceau.
+- La date est celle de la première sortie de l’album, pas celle de la réédition.
+
+Sillon n’envoie que l’artiste et l’album cherchés, à l’ouverture de cette fenêtre puis à chaque recherche. Les pochettes viennent de Cover Art Archive.
+
 ## Modèles de noms
 
 Un modèle décrit un nom de fichier avec des jetons entre accolades. `{piste} - {artiste} - {titre}` correspond à « 1 - Les Marées - Le Phare ».
@@ -237,6 +253,7 @@ claude mcp add --scope user sillon -- /Applications/Sillon.app/Contents/MacOS/Si
 | `search_library` | Cherche des morceaux, y compris ceux à qui il manque un tag ou une pochette. |
 | `read_tags` | Lit tous les tags de quelques morceaux. |
 | `list_playlists` | Donne tes playlists. |
+| `find_album_online` | Cherche un album sur MusicBrainz et lit ses pistes, comme [Compléter depuis Internet](#compléter-depuis-internet). |
 | `edit_tags` | Écrit des tags. |
 | `run_batch` | Enchaîne des étapes, comme [Traiter par lot](#traiter-par-lot). |
 | `create_playlist` | Crée un fichier M3U8 dans un dossier suivi. Dépose-le dans Sillon pour le voir dans la barre latérale. |
@@ -303,6 +320,7 @@ Les tags sont dans tes fichiers : une sauvegarde de ton dossier de musique les c
 | ⌘Z, ⇧⌘Z | Annuler, rétablir |
 | ⌘R | Relire les fichiers et les dossiers suivis |
 | ⌘B | Traiter par lot |
+| ⇧⌘I | Compléter depuis Internet |
 | ⇧⌘C, ⇧⌘V | Copier et coller les tags |
 | ⌃⌘0 à ⌃⌘5 | Noter |
 | ⌘N, ⇧⌘N, ⌥⌘N | Nouvelle playlist : vide, avec la sélection, intelligente |

@@ -71,7 +71,7 @@ extension BatchOperation {
 
 /// Ce qu'un traitement change dans un morceau.
 nonisolated struct BatchChange: Identifiable, Sendable {
-    struct Line: Identifiable, Sendable {
+    struct Line: Identifiable, Equatable, Sendable {
         var id: String { label }
         let label: String
         let before: String
@@ -81,25 +81,10 @@ nonisolated struct BatchChange: Identifiable, Sendable {
     let id: UUID
     let title: String
     let lines: [Line]
-}
 
-nonisolated enum BatchRunner {
-    /// Aperçu : ce qui changerait, sans décoder d'image.
-    @concurrent static func preview(_ operations: [BatchOperation], on snapshots: [(id: UUID, snapshot: Snapshot)]) async -> [BatchChange] {
-        let items = snapshots.map { BatchItem(id: $0.id, tags: $0.snapshot.tags, url: $0.snapshot.url) }
-        let results = BatchEngine().run(operations, on: items)
-        return zip(items, results).compactMap { before, after in
-            let lines = lines(from: before, to: after)
-            guard !lines.isEmpty else { return nil }
-            let title = before.tags[.title].isEmpty ? before.fileName : before.tags[.title]
-            return BatchChange(id: before.id, title: title, lines: lines)
-        }
-    }
-
-    private static func lines(from before: BatchItem, to after: BatchItem) -> [BatchChange.Line] {
+    static func lines(from before: Snapshot, to after: Snapshot) -> [Line] {
         var lines = TagField.allCases.compactMap { field in
-            before.tags[field] == after.tags[field]
-                ? nil : BatchChange.Line(label: field.label, before: before.tags[field], after: after.tags[field])
+            before.tags[field] == after.tags[field] ? nil : Line(label: field.label, before: before.tags[field], after: after.tags[field])
         }
         if before.tags.extras != after.tags.extras {
             lines.append(.init(label: "Autres champs", before: "\(before.tags.extras.count)", after: "\(after.tags.extras.count)"))
@@ -109,15 +94,27 @@ nonisolated enum BatchRunner {
         }
         if before.url != after.url {
             let folder = before.url.deletingLastPathComponent()
-            lines.append(.init(
-                label: "Fichier", before: before.url.lastPathComponent, after: M3U.relativePath(of: after.url, from: folder)
-            ))
+            lines.append(.init(label: "Fichier", before: before.url.lastPathComponent, after: M3U.relativePath(of: after.url, from: folder)))
         }
         return lines
     }
 
     private static func describe(_ artworks: [Artwork]) -> String {
         artworks.map { "\($0.width) × \($0.height)" }.joined(separator: ", ")
+    }
+}
+
+nonisolated enum BatchRunner {
+    /// Aperçu : ce qui changerait, sans décoder d'image.
+    @concurrent static func preview(_ operations: [BatchOperation], on snapshots: [(id: UUID, snapshot: Snapshot)]) async -> [BatchChange] {
+        let items = snapshots.map { BatchItem(id: $0.id, tags: $0.snapshot.tags, url: $0.snapshot.url) }
+        let results = BatchEngine().run(operations, on: items)
+        return zip(items, results).compactMap { before, after in
+            let lines = BatchChange.lines(from: Snapshot(url: before.url, tags: before.tags), to: Snapshot(url: after.url, tags: after.tags))
+            guard !lines.isEmpty else { return nil }
+            let title = before.tags[.title].isEmpty ? before.fileName : before.tags[.title]
+            return BatchChange(id: before.id, title: title, lines: lines)
+        }
     }
 
     /// Résultat complet. `files` donne le fichier sur le disque de chaque morceau, où lire les images.

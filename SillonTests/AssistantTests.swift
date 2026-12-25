@@ -13,7 +13,7 @@ struct AssistantTests {
         let client = Client(name: "essai", version: "1.0.0")
         private let server: Server
 
-        init(_ files: [(String, [TagField: String])], prepare: (Library) -> Void = { _ in }) async throws {
+        init(_ files: [(String, [TagField: String])], online: FakeServer = FakeServer([]), prepare: (Library) -> Void = { _ in }) async throws {
             shelf = try Shelf()
             for (name, tags) in files {
                 let url = try shelf.file(name, tags)
@@ -23,7 +23,7 @@ struct AssistantTests {
             _ = await shelf.loadMusic()
             prepare(shelf.library)
             await shelf.library.archiveNow()
-            server = await AssistantServer.make(AssistantCatalog(folder: shelf.root.appending(path: "Bibliothèque")))
+            server = await AssistantServer.make(AssistantCatalog(folder: shelf.root.appending(path: "Bibliothèque")), online: online.catalog)
             let (near, far) = InMemoryTransport.makePair()
             try await server.start(transport: far)
             try await client.connect(transport: near)
@@ -56,9 +56,22 @@ struct AssistantTests {
     func tools() async throws {
         let session = try await Session([])
         let tools = try await session.client.listTools().tools
-        #expect(Set(tools.map(\.name)) == ["search_library", "read_tags", "list_playlists", "edit_tags", "run_batch", "create_playlist"])
+        #expect(Set(tools.map(\.name)) == [
+            "search_library", "read_tags", "list_playlists", "find_album_online", "edit_tags", "run_batch", "create_playlist",
+        ])
         let reading = tools.filter { $0.annotations.readOnlyHint == true }.map(\.name)
-        #expect(Set(reading) == ["search_library", "read_tags", "list_playlists"])
+        #expect(Set(reading) == ["search_library", "read_tags", "list_playlists", "find_album_online"])
+    }
+
+    @Test("Un album se cherche en ligne, puis se lit en entier")
+    func online() async throws {
+        let session = try await Session([], online: FakeServer([("release?", 200, FakeServer.search), ("release/", 200, FakeServer.release)]))
+        let found = try await session.call("find_album_online", ["artist": "Nina Orsel", "album": "Marée haute", "trackCount": 3]).json
+        #expect(found["albums"]?.arrayValue?.compactMap { $0.objectValue?["releaseID"]?.stringValue } == ["origine", "reedition", "coffret"])
+        let release = try await session.call("find_album_online", ["releaseID": .string(UUID().uuidString)]).json["release"]?.objectValue
+        #expect(release?["date"]?.stringValue == "1998-03-02" && release?["tracks"]?.arrayValue?.count == 3)
+        #expect(try await session.call("find_album_online", ["releaseID": "../artist/1"]).error?.contains("identifiant") == true)
+        #expect(try await session.call("find_album_online").error?.contains("artiste") == true)
     }
 
     @Test("La recherche suit l'ordre des albums, ignore les accents et se lit page par page")

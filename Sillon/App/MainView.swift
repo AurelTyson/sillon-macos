@@ -49,6 +49,7 @@ struct MainView: View {
             case .smartPlaylist(let list): SmartPlaylistEditor(list: list).environment(app)
             case .organize(let folder): OrganizeView(folder: folder).environment(app)
             case .device: DeviceView().environment(app)
+            case .complete(let tracks): CompletionView(tracks: tracks).environment(app)
             case .tutorial: TutorialView().environment(app)
             }
         }
@@ -120,6 +121,9 @@ private struct MainToolbar: ToolbarContent {
         ToolbarItemGroup {
             Button("Traitement par lot", systemImage: "wand.and.stars") { app.showBatch() }
                 .help("Modifier plusieurs morceaux d’un coup (⌘B)")
+                .disabled(app.browser.targetIDs.isEmpty)
+            Button("Compléter depuis Internet", systemImage: "sparkle.magnifyingglass") { app.showCompletion() }
+                .help("Chercher en ligne les titres, l’année et la pochette d’un album (⇧⌘I)")
                 .disabled(app.browser.targetIDs.isEmpty)
             Button("Exporter en M3U", systemImage: "square.and.arrow.up") { app.showExport() }
                 .help("Exporter en M3U (⌘E)")

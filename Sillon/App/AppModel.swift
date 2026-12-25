@@ -14,6 +14,7 @@ final class AppModel {
         case smartPlaylist(SmartPlaylist)
         case organize(URL)
         case device
+        case complete([Track])
         case tutorial
 
         var id: String {
@@ -23,6 +24,7 @@ final class AppModel {
             case .smartPlaylist(let list): list.id.uuidString
             case .organize: "organize"
             case .device: "device"
+            case .complete: "complete"
             case .tutorial: "tutorial"
             }
         }
@@ -143,6 +145,14 @@ final class AppModel {
         library.endTyping()
         let ids = browser.targetIDs
         if !ids.isEmpty { sheet = .batch(ids, operations) }
+    }
+
+    /// Cherche en ligne ce qui manque aux morceaux donnés, ou à la sélection.
+    func showCompletion(_ ids: [UUID]? = nil) {
+        library.endTyping()
+        // Un fichier absent n'a plus de tags à compléter.
+        let tracks = library.tracks(ids ?? browser.targetIDs).filter { $0.problem == nil }
+        if !tracks.isEmpty { sheet = .complete(tracks) }
     }
 
     func showOrganize(_ folder: URL? = nil) {

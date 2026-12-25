@@ -67,6 +67,8 @@ struct AppCommands: Commands {
             Button("Précédent") { app.player.previous() }.keyboardShortcut(.leftArrow, modifiers: [.command, .option]).disabled(app.player.current == nil)
             Divider()
             Button("Traitement par lot…") { app.showBatch() }.keyboardShortcut("b").disabled(app.browser.targetIDs.isEmpty)
+            Button("Compléter depuis Internet…") { app.showCompletion() }
+                .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(app.browser.targetIDs.isEmpty)
             Button("Renommer les fichiers…") { app.showBatch([.rename(pattern: "{piste} - {artiste} - {titre}")]) }
                 .disabled(app.browser.targetIDs.isEmpty)
             Menu("Note") {

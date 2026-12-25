@@ -28,7 +28,7 @@ enum CaptureScenario {
         }
         browser.update()
         prepare(scenario, app)
-        try? await Task.sleep(for: .seconds(2.5))
+        try? await Task.sleep(for: .seconds(scenario == "internet-vrai" ? 14 : 2.5))
         await visit(scenario, app)
         if scenario.hasSuffix("-fini") {
             pressReturn()
@@ -99,6 +99,7 @@ enum CaptureScenario {
         library.saveSmartPlaylist(SmartPlaylist(name: "Les mieux notés", rules: [.init(subject: .rating, comparison: .atLeast, value: "4")]))
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     private static func prepare(_ scenario: String, _ app: AppModel) {
         let library = app.library, browser = app.browser
         switch scenario {
@@ -128,6 +129,12 @@ enum CaptureScenario {
             let album = ids(library) { $0.album == "Signal perdu" }
             library.edit(album, named: "Essai") { $0[.genre] = "Post-Rock" }
             browser.selection = Set(album.prefix(1))
+        case "internet":
+            let album = ids(library) { $0.fileName.contains("Paul Verneuil") }
+            library.edit(album, named: "Essai") { $0[.album] = "Contre-jour" }
+            app.showCompletion(album)
+        // Le vrai service, pour les fichiers donnés par `-demo`.
+        case "internet-vrai": app.showCompletion(library.tracks.map(\.id))
         case "ranger", "ranger-fini": app.showOrganize()
         case "baladeur", "baladeur-fini":
             app.showDevice()
@@ -140,6 +147,44 @@ enum CaptureScenario {
             window.orderFront(nil)
         default: browser.selection = Set(ids(library) { $0.title == "Le Phare" })
         }
+    }
+
+    /// Répond à la place de MusicBrainz pour l'album inventé de la discothèque de démonstration.
+    nonisolated static var demoCatalog: AlbumCatalog? {
+        guard UserDefaults.standard.string(forKey: "scenario") == "internet" else { return nil }
+        let artist = #""artist-credit": [{"name": "Paul Verneuil"}]"#
+        let tracks = ["Demain matin", "La Gare", "Rien ne presse", "Aux abris", "Contre-jour"].enumerated().map { index, title in
+            #"{"id": "t\#(index)", "position": \#(index + 1), "title": "\#(title)", \#(artist)}"#
+        }.joined(separator: ", ")
+        let release = """
+            {"id": "1", "title": "Contre-jour", "date": "2012-10-05", \(artist), "label-info": [{"label": {"name": "Atelier 12"}}], \
+            "release-group": {"id": "g", "first-release-date": "2012-10-05", "genres": [{"name": "chanson", "count": 3}]}, \
+            "media": [{"position": 1, "format": "CD", "track-count": 5, "tracks": [\(tracks)]}]}
+            """
+        func edition(_ id: Int, _ date: String, _ format: String, _ count: Int, _ country: String) -> String {
+            #"{"id": "\#(id)", "title": "Contre-jour", "date": "\#(date)", "country": "\#(country)", "track-count": \#(count), \#(artist), "media": [{"format": "\#(format)"}]}"#
+        }
+        let editions = [edition(1, "2012-10-05", "CD", 5, "FR"), edition(2, "2013", "12\\\" Vinyl", 5, "FR"), edition(3, "2019-02-01", "Digital Media", 8, "XW")]
+        return AlbumCatalog(pause: .zero) { request in
+            let url = request.url?.absoluteString ?? ""
+            let body = url.contains("front-") ? cover : Data((url.contains("release?") ? #"{"releases": [\#(editions.joined(separator: ", "))]}"# : release).utf8)
+            return (body, HTTPURLResponse(url: request.url ?? URL(filePath: "/"), statusCode: 200, httpVersion: nil, headerFields: nil) ?? URLResponse())
+        }
+    }
+
+    /// Une pochette inventée : un soleil bas sur un fond orangé.
+    private nonisolated static var cover: Data {
+        let side = 600, space = CGColorSpaceCreateDeviceRGB(), alpha = CGImageAlphaInfo.premultipliedLast.rawValue
+        let orange = CGColor(red: 0.95, green: 0.55, blue: 0.25, alpha: 1), violet = CGColor(red: 0.25, green: 0.1, blue: 0.3, alpha: 1)
+        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: alpha),
+              let sky = CGGradient(colorsSpace: space, colors: [orange, violet] as CFArray, locations: nil)
+        else { return Data() }
+        context.drawLinearGradient(sky, start: .zero, end: CGPoint(x: 0, y: side), options: [])
+        context.setFillColor(CGColor(red: 1, green: 0.9, blue: 0.7, alpha: 1))
+        context.fillEllipse(in: CGRect(x: 190, y: 120, width: 220, height: 220))
+        context.setFillColor(CGColor(red: 0.12, green: 0.05, blue: 0.15, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: side, height: 190))
+        return context.makeImage().flatMap { ArtworkLoader.encode($0, as: .jpeg) } ?? Data()
     }
 
     /// Une app peut photographier ses propres fenêtres sans autorisation d'enregistrer l'écran.

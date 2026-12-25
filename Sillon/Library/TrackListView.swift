@@ -202,6 +202,7 @@ struct TrackMenu: View {
             }
             Divider()
             Button("Traitement par lot…") { app.sheet = .batch(ordered, []) }
+            Button("Compléter depuis Internet…") { app.showCompletion(ordered) }
             Button("Exporter en M3U…") { app.sheet = .export([ExportItem(name: app.currentTitle, trackIDs: ordered)]) }
             Button("Annuler les modifications") { app.library.revert(ids) }
                 .disabled(!app.library.tracks(ids).contains(where: \.isDirty))
