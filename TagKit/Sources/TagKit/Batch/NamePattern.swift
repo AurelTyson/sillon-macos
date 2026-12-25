@@ -77,14 +77,71 @@ public struct NamePattern: Equatable, Sendable {
 
     /// Chemin relatif utilisable par le système de fichiers, sans extension.
     /// Les « / » du modèle créent des dossiers ; ceux des valeurs sont remplacés.
+    /// Un champ vide emporte son séparateur : sans numéro, `{piste} - {titre}` donne « Titre ».
     public func path(for tags: AudioTags, fileName: String) -> String {
-        let raw = parts.map { part in
-            switch part {
-            case .text(let text): return text
-            default: return Self.safe(value(part, tags, fileName) ?? "", padding: part)
+        rendered(for: tags, fileName: fileName).filter { !$0.isEmpty }.joined(separator: "/")
+    }
+
+    /// Un nom par dossier du modèle, puis celui du fichier ; vide quand aucun de ses champs n'est rempli.
+    func rendered(for tags: AudioTags, fileName: String) -> [String] {
+        components.map { parts in
+            Self.component(Self.withoutGaps(parts.map { part in
+                if case .text(let text) = part { return .literal(text) }
+                return .value(Self.safe(value(part, tags, fileName) ?? "", padding: part))
+            }))
+        }
+    }
+
+    /// Le nom du fichier, et pas seulement un dossier, dépend de ce champ.
+    func namesFile(with field: TagField) -> Bool {
+        components.last?.contains { if case .field(field, _) = $0 { true } else { false } } ?? false
+    }
+
+    /// Le modèle découpé en dossiers, puis nom de fichier.
+    private var components: [[Part]] {
+        var result: [[Part]] = [[]]
+        for part in parts {
+            guard case .text(let text) = part else {
+                result[result.count - 1].append(part)
+                continue
             }
-        }.joined()
-        return raw.split(separator: "/").map { Self.component(String($0)) }.filter { !$0.isEmpty }.joined(separator: "/")
+            for (index, piece) in text.split(separator: "/", omittingEmptySubsequences: false).enumerated() {
+                if index > 0 { result.append([]) }
+                if !piece.isEmpty { result[result.count - 1].append(.text(String(piece))) }
+            }
+        }
+        return result
+    }
+
+    private enum Piece {
+        case literal(String), value(String)
+
+        var text: String {
+            switch self {
+            case .literal(let text), .value(let text): text
+            }
+        }
+    }
+
+    private static func withoutGaps(_ pieces: [Piece]) -> String {
+        var pieces = pieces
+        while let gap = pieces.firstIndex(where: { if case .value("") = $0 { true } else { false } }) {
+            var before = "", after = ""
+            if gap > 0, case .literal(let text) = pieces[gap - 1] { before = text }
+            if gap + 1 < pieces.count, case .literal(let text) = pieces[gap + 1] { after = text }
+            let isWrapped = [("(", ")"), ("[", "]")].contains { before.hasSuffix($0.0) && after.hasPrefix($0.1) }
+            if isWrapped {
+                // « Album (année) » : les parenthèses vides partent, la suite reste.
+                pieces[gap - 1] = .literal(String(before.dropLast()).trimmed)
+                pieces[gap + 1] = .literal(String(after.dropFirst()))
+            } else if !after.isEmpty {
+                pieces.remove(at: gap + 1)
+            } else if !before.isEmpty {
+                pieces[gap - 1] = .literal("")
+            }
+            pieces.remove(at: gap)
+        }
+        return pieces.map(\.text).joined()
     }
 
     private func value(_ part: Part, _ tags: AudioTags, _ fileName: String) -> String? {
