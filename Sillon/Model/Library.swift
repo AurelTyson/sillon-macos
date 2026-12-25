@@ -98,10 +98,11 @@ final class Library {
     private func archiveSoon() {
         guard isLoaded else { return }
         pendingArchive?.cancel()
-        pendingArchive = Task {
+        // Une bibliothèque jetée entre-temps, comme celles des tests, ne doit pas revenir écrire son dossier.
+        pendingArchive = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
-            await archiveNow()
+            await self?.archiveNow()
         }
     }
 

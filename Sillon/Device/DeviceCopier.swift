@@ -13,6 +13,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         let size: Int
         let modified: Date
         let duration: Double
+        var isLossless = false
     }
 
     struct List: Sendable {
@@ -24,6 +25,8 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         var layout: FileLayout
         /// Écrit les tags des MP3 en ID3v2.3, que tous les baladeurs savent lire.
         var usesOldTags = true
+        /// Convertit en AAC, à ce débit, ce qui est sans perte. `nil` : tout part tel quel.
+        var bitrate: Int?
         /// Retire du support les morceaux copiés auparavant et qui ne font plus partie de la liste.
         var removesOthers = false
         /// `nil` : pas de playlists.
@@ -33,7 +36,9 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
     struct Copy: Identifiable, Equatable, Sendable {
         let id: UUID
         let path: String
+        /// Taille sur le support, estimée si le morceau est converti.
         let size: Int
+        var isConverted = false
     }
 
     struct Plan: Equatable, Sendable {
@@ -76,6 +81,8 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
             var usesOldTags: Bool
             /// Taille sur le support ; `nil` tant que la copie n'est pas finie.
             var size: Int?
+            /// Débit de la conversion en AAC. Absent des carnets d'avant la 1.3.0, et des copies telles quelles.
+            var bitrate: Int?
         }
 
         var files: [String: Entry] = [:]
@@ -108,6 +115,20 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
 
     private func usesOldTags(_ item: Item) -> Bool { options.usesOldTags && item.file.pathExtension.lowercased() == "mp3" }
 
+    /// Débit de conversion du morceau, ou `nil` s'il part tel quel.
+    private func bitrate(_ item: Item) -> Int? { item.isLossless ? options.bitrate : nil }
+
+    /// Chemin sur le support. Un morceau converti change d'extension.
+    private func path(for item: Item) -> String? {
+        let file = bitrate(item) == nil ? item.file : item.file.deletingPathExtension().appendingPathExtension("m4a")
+        return options.layout.path(for: item.tags, file: file)
+    }
+
+    private func size(of item: Item) -> Int {
+        guard let bitrate = bitrate(item), item.duration > 0 else { return item.size }
+        return AACEncoder.estimatedSize(duration: item.duration, bitrate: bitrate, artworks: item.tags.artworks)
+    }
+
     // MARK: - Préparation
 
     /// Compare la liste voulue à ce qui est déjà sur le support. N'écrit rien.
@@ -124,7 +145,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         let residents = Set(items.map { $0.file.path(percentEncoded: false) }.filter { $0.hasPrefix(prefix) })
         let kept = Set(residents.map { FileLayout.key(String($0.dropFirst(prefix.count))) })
         let wanted = items.filter { !residents.contains($0.file.path(percentEncoded: false)) }
-            .compactMap { item in options.layout.path(for: item.tags, file: item.file).map { (item: item, path: $0) } }
+            .compactMap { item in path(for: item).map { (item: item, path: $0) } }
             .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
         for (item, path) in wanted {
             try Task.checkCancellation()
@@ -133,15 +154,16 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
                 let key = FileLayout.key(candidate), entry = manifest.files[key], size = onDevice[key]
                 guard !taken.contains(key) else { continue }
                 // Un fichier que Sillon n'a pas copié : le même, on le garde ; un autre, on n'y touche pas.
-                let isSame = entry == nil && size == item.size
+                let isSame = entry == nil && size == item.size && bitrate(item) == nil
                 if size != nil, entry == nil, !isSame { continue }
                 taken.insert(key)
                 plan.paths[item.id] = candidate
                 if isSame || (size != nil && size == entry?.size && isCurrent(entry, for: item)) {
                     plan.upToDate += 1
                 } else {
-                    plan.copies.append(Copy(id: item.id, path: candidate, size: item.size))
-                    plan.bytes += item.size
+                    let copy = Copy(id: item.id, path: candidate, size: self.size(of: item), isConverted: bitrate(item) != nil)
+                    plan.copies.append(copy)
+                    plan.bytes += copy.size
                 }
                 break
             }
@@ -177,7 +199,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
 
     private func isCurrent(_ entry: Manifest.Entry?, for item: Item) -> Bool {
         guard let entry else { return false }
-        return entry.id == item.id && entry.sourceSize == item.size && entry.usesOldTags == usesOldTags(item)
+        return entry.id == item.id && entry.sourceSize == item.size && entry.usesOldTags == usesOldTags(item) && entry.bitrate == bitrate(item)
             && abs(entry.sourceModified.timeIntervalSince(item.modified)) < 1
     }
 
@@ -195,6 +217,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         }
         var missing = Set(plan.copies.map(\.id))
         let sources = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var conversions = ConversionQueue()
         do {
             try FileStream.makeFolder(folder)
             FileStream.removeLeftovers(in: folder)
@@ -207,19 +230,22 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
                 if known == nil, !missing.contains(id) { continue }
                 manifest.files[key] = .init(
                     id: id, path: path, sourceSize: item.size, sourceModified: item.modified, usesOldTags: usesOldTags(item),
-                    size: missing.contains(id) ? nil : known?.size
+                    size: missing.contains(id) ? nil : known?.size, bitrate: bitrate(item)
                 )
             }
             try save(manifest)
 
             var lastSave = ContinuousClock.now
-            for copy in plan.copies {
+            for (index, copy) in plan.copies.enumerated() {
                 guard let item = sources[copy.id] else { continue }
+                for next in plan.copies[index...].prefix(ConversionQueue.depth) {
+                    if let item = sources[next.id], let bitrate = bitrate(item) { try conversions.prepare(item, bitrate: bitrate) }
+                }
                 state.path = copy.path
                 await progress(state)
                 let start = state.bytes
                 do {
-                    let size = try await transfer(item, to: copy.path) { written in
+                    let size = try await transfer(item, converted: conversions.take(item.id), to: copy.path) { written in
                         state.bytes = start + min(written, copy.size)
                         await progress(state)
                     }
@@ -244,6 +270,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
             outcome.interruption = TrackFiles.exists(folder.deletingLastPathComponent())
                 ? error.localizedDescription : "Le support a été débranché pendant la copie."
         }
+        await conversions.close()
         try? save(manifest)
         await progress(state)
         return outcome
@@ -271,10 +298,14 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         FolderListing.removeEmptyFolders(Set(paths.map { ($0 as NSString).deletingLastPathComponent }), in: folder)
     }
 
-    /// Copie un morceau et rend sa taille sur le support.
-    private func transfer(_ item: Item, to path: String, progress: (Int) async -> Void) async throws -> Int {
+    /// Copie un morceau, ou sa version convertie, et rend sa taille sur le support.
+    private func transfer(_ item: Item, converted: URL?, to path: String, progress: (Int) async -> Void) async throws -> Int {
         let destination = folder.appending(path: path, directoryHint: .notDirectory)
         try FileStream.makeFolder(destination.deletingLastPathComponent())
+        if let converted {
+            defer { try? FileManager.default.removeItem(at: converted) }
+            return try await FileStream.copy(converted, to: destination, through: folder, dated: item.modified, progress: progress)
+        }
         guard usesOldTags(item) else { return try await FileStream.copy(item.file, to: destination, through: folder, dated: item.modified, progress: progress) }
         // Les tags se convertissent sur le Mac : la carte ne reçoit qu'une écriture.
         let converted = URL.temporaryDirectory.appending(path: "sillon-\(UUID().uuidString).mp3")

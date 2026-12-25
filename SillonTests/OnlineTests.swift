@@ -8,7 +8,7 @@ import Testing
 @Suite("Compléter depuis Internet")
 struct OnlineTests {
     /// Une image de 2 × 2 pixels.
-    private static var cover: Data {
+    static var cover: Data {
         get throws {
             let context = try #require(CGContext(
                 data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 8, space: CGColorSpaceCreateDeviceRGB(),

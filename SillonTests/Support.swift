@@ -22,13 +22,15 @@ final class Shelf {
 
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    /// Dépose un MP3 d'essai portant les tags voulus.
+    /// Dépose un MP3 d'essai portant les tags voulus, ou l'extrait du moteur nommé `fixture`.
     @discardableResult
-    func file(_ name: String, _ tags: [TagField: String] = [:]) throws -> URL {
+    func file(_ name: String, _ tags: [TagField: String] = [:], from fixture: String? = nil) throws -> URL {
         let fixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "TagKit/Tests/TagKitTests/Fixtures")
-        let source = try #require(FileManager.default.contentsOfDirectory(at: fixtures, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "mp3" }.min { $0.path < $1.path })
+        let source = try fixture.map { fixtures.appending(path: $0) } ?? #require(
+            FileManager.default.contentsOfDirectory(at: fixtures, includingPropertiesForKeys: nil)
+                .filter { $0.pathExtension == "mp3" }.min { $0.path < $1.path }
+        )
         let url = music.appending(path: name)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager.default.copyItem(at: source, to: url)

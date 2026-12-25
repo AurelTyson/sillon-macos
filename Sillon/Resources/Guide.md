@@ -207,7 +207,17 @@ La fois suivante, seul ce qui a changé est recopié. Une copie interrompue repr
 - **Tes fichiers sur le Mac ne changent pas.** Sur le support, Sillon ne remplace et ne supprime que ce qu’il a copié. Il s’en souvient grâce à un fichier caché, `.sillon.json`, posé à côté des morceaux.
 - **Tags pour anciens baladeurs** écrit les tags des MP3 en ID3v2.3, que presque tous les lecteurs comprennent.
 - **Retirer ce qui n’est plus dans la liste** garde le support identique à ton choix.
-- **Seulement les MP3** laisse de côté les autres formats. Sillon ne convertit pas l’audio : un FLAC reste un FLAC.
+- **Autres formats que MP3** décide du sort des FLAC, WAV, AIFF et M4A : les copier tels quels, les laisser de côté, ou les convertir.
+
+### Convertir pendant la copie
+
+**Convertir en AAC** allège les morceaux sans perte : FLAC, WAV, AIFF et Apple Lossless deviennent des `.m4a`, avec leurs tags et leur pochette. Un FLAC de 30 Mo pèse environ 8 Mo à 256 kbit/s. Les MP3 et les AAC partent tels quels : les convertir encore les abîmerait.
+
+Presque tous les baladeurs lisent l’AAC. Si le tien ne lit que le MP3, choisis **Ne pas copier** : macOS ne sait pas fabriquer de MP3.
+
+Si tu changes la qualité, ou si tu arrêtes de convertir, la copie suivante remplace les morceaux concernés.
+
+### À savoir
 
 La copie prend les fichiers tels qu’ils sont sur le disque : enregistre d’abord tes modifications avec ⌘S.
 

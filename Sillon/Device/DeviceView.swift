@@ -8,6 +8,8 @@ struct DeviceView: View {
     @AppStorage("baladeurDossier") private var folderName = "Music"
     @AppStorage("baladeurModele") private var pattern = FileLayout.presets[0].pattern
     @AppStorage("baladeurMP3") private var onlyMP3 = false
+    @AppStorage("baladeurConvertit") private var converts = false
+    @AppStorage("baladeurDebit") private var bitrate = 256
     @AppStorage("baladeurAnciensTags") private var usesOldTags = true
     @AppStorage("baladeurRetire") private var removesOthers = false
     @AppStorage("baladeurPlaylists") private var playlistFormat = "m3u8"
@@ -70,7 +72,22 @@ struct DeviceView: View {
     /// Ce qui est sur le disque : une modification en attente ne part pas.
     private var items: [DeviceCopier.Item] {
         candidates.filter { !onlyMP3 || $0.info.format == .mp3 }.map {
-            .init(id: $0.id, file: $0.saved.url, tags: $0.saved.tags, size: $0.fileSize, modified: $0.modified, duration: $0.info.duration)
+            .init(
+                id: $0.id, file: $0.saved.url, tags: $0.saved.tags, size: $0.fileSize, modified: $0.modified,
+                duration: $0.info.duration, isLossless: $0.info.format.isLossless
+            )
+        }
+    }
+
+    /// Ce que deviennent les morceaux qui ne sont pas des MP3.
+    private enum OtherFormats { case asIs, converted, skipped }
+
+    private var otherFormats: Binding<OtherFormats> {
+        Binding {
+            onlyMP3 ? .skipped : converts ? .converted : .asIs
+        } set: { choice in
+            onlyMP3 = choice == .skipped
+            converts = choice == .converted
         }
     }
 
@@ -81,7 +98,7 @@ struct DeviceView: View {
             folder: name.isEmpty ? destination : destination.appending(path: name, directoryHint: .isDirectory),
             options: .init(
                 layout: FileLayout(pattern: NamePattern(pattern), isPortable: true), usesOldTags: usesOldTags,
-                removesOthers: removesOthers, playlists: M3U.Options.Format(rawValue: playlistFormat)
+                bitrate: converts && !onlyMP3 ? bitrate : nil, removesOthers: removesOthers, playlists: M3U.Options.Format(rawValue: playlistFormat)
             )
         )
     }
@@ -100,11 +117,7 @@ struct DeviceView: View {
                     Text("Des playlists").tag(false)
                 }
                 if !copiesEverything { listChoice }
-                let others = candidates.count { $0.info.format != .mp3 }
-                if others > 0 {
-                    Toggle("Seulement les MP3", isOn: $onlyMP3)
-                    Note("\(Formats.tracks(others)) dans un autre format. Sillon ne convertit pas l’audio : vérifie que ton baladeur sait les lire.")
-                }
+                formatChoice
             }
             Section("Rangement sur le support") {
                 LayoutPicker(pattern: $pattern)
@@ -122,6 +135,26 @@ struct DeviceView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var formatChoice: some View {
+        let others = candidates.count { $0.info.format != .mp3 }, lossless = candidates.count { $0.info.format.isLossless }
+        if others > 0 {
+            Picker("Autres formats que MP3", selection: otherFormats) {
+                Text("Copier tels quels").tag(OtherFormats.asIs)
+                Text("Convertir en AAC").tag(OtherFormats.converted)
+                Text("Ne pas copier").tag(OtherFormats.skipped)
+            }
+            switch otherFormats.wrappedValue {
+            case .asIs: Note("\(Formats.tracks(others)) dans un autre format : vérifie que ton baladeur sait les lire.")
+            case .skipped: Note("\(Formats.tracks(others)) dans un autre format, laissés de côté.")
+            case .converted:
+                Picker("Qualité", selection: $bitrate) {
+                    ForEach(AACEncoder.bitrates, id: \.self) { Text("\($0) kbit/s").tag($0) }
+                }
+                Note("\(Formats.tracks(lossless)) sans perte à convertir (FLAC, WAV, AIFF, Apple Lossless). Le reste part tel quel, et rien ne change sur le Mac.")
+            }
+        }
     }
 
     @ViewBuilder private var destinationPicker: some View {
@@ -254,7 +287,8 @@ private struct PlanView: View {
                                 HStack {
                                     PathText(path: copy.path)
                                     Spacer()
-                                    Text(Formats.size(copy.size)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                                    if copy.isConverted { Text("en AAC").font(.caption).foregroundStyle(.tint) }
+                                    Text(copy.isConverted ? "≈ \(Formats.size(copy.size))" : Formats.size(copy.size)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
                                 }
                             }
                         }

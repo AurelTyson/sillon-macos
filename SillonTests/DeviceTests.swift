@@ -1,4 +1,4 @@
-import Foundation
+import AVFoundation
 import TagKit
 import Testing
 @testable import Sillon
@@ -20,7 +20,7 @@ private final class Card {
 
     func items(_ keeps: (Track) -> Bool = { _ in true }) -> [DeviceCopier.Item] {
         shelf.library.tracks.filter(keeps).map {
-            .init(id: $0.id, file: $0.saved.url, tags: $0.saved.tags, size: $0.fileSize, modified: $0.modified, duration: $0.info.duration)
+            .init(id: $0.id, file: $0.saved.url, tags: $0.saved.tags, size: $0.fileSize, modified: $0.modified, duration: $0.info.duration, isLossless: $0.info.format.isLossless)
         }
     }
 
@@ -197,6 +197,110 @@ struct DeviceTests {
         #expect(try Data(contentsOf: source) == before)
     }
 
+    @Test("Le sans perte part en AAC avec ses tags, le reste tel quel, et les originaux ne bougent pas")
+    func converting() async throws {
+        let shelf = try Shelf()
+        let sources = ["son.flac", "son.wav", "son.aiff", "sans-perte.m4a"]
+        for (index, fixture) in sources.enumerated() {
+            let tags: [TagField: String] = [.title: "Écume \(index)", .artist: "Nina", .album: "Marée", .trackNumber: "\(index + 1)", .rating: "4"]
+            try shelf.file(fixture, tags, from: fixture)
+        }
+        try shelf.file("a.m4a", [.title: "Déjà", .artist: "Nina", .album: "Marée"], from: "son.m4a")
+        try shelf.file("b.mp3", [.title: "Ancien", .artist: "Nina", .album: "Marée"])
+        _ = await shelf.loadMusic()
+        let cover = ArtworkVault.shared.store(try OnlineTests.cover)
+        shelf.library.edit(shelf.library.tracks.map(\.id), named: "Pochette") { $0.artworks = [cover] }
+        await shelf.library.save()
+        let before = try sources.map { try Data(contentsOf: shelf.music.appending(path: $0)) }
+
+        let card = Card(shelf)
+        card.options.bitrate = 128
+        let plan = try await card.copier.plan(card.items())
+        #expect(plan.copies.count { $0.isConverted } == 4 && plan.copies.allSatisfy { $0.size > 0 })
+        let list = DeviceCopier.List(name: "Toutes", trackIDs: shelf.library.tracks.map(\.id))
+        let outcome = try await card.sync(lists: [list])
+        #expect(outcome.copied == 6 && outcome.failures.isEmpty && outcome.interruption == nil)
+        #expect(card.files == [
+            "Nina/Marée/01 - Écume 0.m4a", "Nina/Marée/02 - Écume 1.m4a", "Nina/Marée/03 - Écume 2.m4a", "Nina/Marée/04 - Écume 3.m4a",
+            "Nina/Marée/Ancien.mp3", "Nina/Marée/Déjà.m4a", "Toutes.m3u8",
+        ])
+        for index in sources.indices {
+            let source = try TagFile.read(shelf.music.appending(path: sources[index]))
+            let copy = try TagFile.read(card.folder.appending(path: "Nina/Marée/0\(index + 1) - Écume \(index).m4a"))
+            #expect(copy.info.format == .aac && abs(copy.info.duration - source.info.duration) < 0.15)
+            #expect(copy.tags[.title] == "Écume \(index)" && copy.tags.stars == 4 && copy.tags.cover?.hash == cover.hash)
+        }
+        #expect(try sources.map { try Data(contentsOf: shelf.music.appending(path: $0)) } == before)
+        #expect(try M3U(contentsOf: card.folder.appending(path: "Toutes.m3u8")).entries.count == 6)
+        #expect(try await card.copier.plan(card.items()).isEmpty)
+
+        // Une autre qualité refait les conversions ; sans conversion, les originaux prennent leur place.
+        card.options.bitrate = 256
+        #expect(try await card.copier.plan(card.items()).copies.count == 4)
+        card.options.bitrate = nil
+        let back = try await card.copier.plan(card.items())
+        #expect(back.copies.count == 4 && back.removals.count == 3)
+        try await card.sync()
+        #expect(card.files.count { $0.hasSuffix(".flac") || $0.hasSuffix(".wav") || $0.hasSuffix(".aiff") } == 3)
+        #expect(try TagFile.read(card.folder.appending(path: "Nina/Marée/04 - Écume 3.m4a")).info.format == .alac)
+    }
+
+    @Test("Un morceau impossible à convertir est signalé, les autres passent")
+    func failedConversion() async throws {
+        let shelf = try Shelf(), card = Card(shelf)
+        try shelf.file("a.flac", [.title: "Bon", .artist: "Nina", .album: "Marée"], from: "son.flac")
+        let broken = try shelf.file("b.flac", [.title: "Abîmé", .artist: "Nina", .album: "Marée"], from: "son.flac")
+        // Les tags se lisent encore, l'audio non.
+        let data = try Data(contentsOf: broken)
+        try data.prefix(data.count / 3).write(to: broken)
+        _ = await shelf.loadMusic()
+        card.options.bitrate = 192
+        let outcome = try await card.sync()
+        #expect(outcome.copied + outcome.failures.count == 2 && outcome.copied >= 1 && outcome.interruption == nil)
+        #expect(card.files.contains("Nina/Marée/Bon.m4a"))
+    }
+
+    @Test("La haute définition redescend à une fréquence que tout lit")
+    func sampleRates() {
+        let expected: [Double: Double] = [22_050: 44_100, 44_100: 44_100, 88_200: 44_100, 176_400: 44_100, 32_000: 48_000, 48_000: 48_000, 96_000: 48_000, 192_000: 48_000]
+        for (source, target) in expected { #expect(AACEncoder.sampleRate(for: source) == target) }
+    }
+
+    @Test("Le son converti est le même : hauteur, volume et durée", arguments: [(96_000.0, 2), (22_050, 1), (48_000, 6)])
+    func convertedSound(rate: Double, channels: UInt32) throws {
+        let shelf = try Shelf()
+        let source = shelf.root.appending(path: "son.wav"), result = shelf.root.appending(path: "son.m4a")
+        let tags: [UInt32: AudioChannelLayoutTag] = [1: kAudioChannelLayoutTag_Mono, 2: kAudioChannelLayoutTag_Stereo, 6: kAudioChannelLayoutTag_MPEG_5_1_A]
+        let layout = try #require(tags[channels].flatMap(AVAudioChannelLayout.init(layoutTag:)))
+        let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, interleaved: false, channelLayout: layout)
+        do {
+            // Trois secondes d'un la à 440 Hz sur les deux premières voies.
+            let file = try AVAudioFile(forWriting: source, settings: format.settings)
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(rate * 3)))
+            buffer.frameLength = buffer.frameCapacity
+            let samples = try #require(buffer.floatChannelData)
+            for channel in 0..<Int(channels) {
+                for frame in 0..<Int(buffer.frameLength) { samples[channel][frame] = channel < 2 ? 0.5 * sin(2 * .pi * 440 * Float(frame) / Float(rate)) : 0 }
+            }
+            try file.write(from: buffer)
+            file.close()
+        }
+        try AACEncoder.convert(source, tags: AudioTags(values: [.title: ["La"]]), bitrate: 320, to: result)
+
+        let file = try AVAudioFile(forReading: result), output = file.processingFormat
+        #expect(output.channelCount == min(2, channels) && output.sampleRate == AACEncoder.sampleRate(for: rate))
+        #expect(abs(Double(file.length) / output.sampleRate - 3) < 0.05)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: output, frameCapacity: AVAudioFrameCount(file.length)))
+        try file.read(into: buffer)
+        let samples = UnsafeBufferPointer(start: try #require(buffer.floatChannelData)[0], count: Int(buffer.frameLength))
+        // Au milieu, loin des bords de l'encodeur.
+        let middle = samples[samples.count / 3..<samples.count * 2 / 3]
+        let crossings = zip(middle, middle.dropFirst()).count { $0 < 0 && $1 >= 0 }
+        #expect(abs(Double(crossings) / (Double(middle.count) / output.sampleRate) - 440) < 3)
+        let peak = middle.max() ?? 0
+        #expect(channels == 6 ? peak > 0.15 : abs(peak - 0.5) < 0.03)
+    }
+
     @Test("Sur une vraie carte FAT32", .enabled(if: ProcessInfo.processInfo.environment["SILLON_DEVICE"] != nil))
     func realCard() async throws {
         let volume = URL(filePath: try #require(ProcessInfo.processInfo.environment["SILLON_DEVICE"]), directoryHint: .isDirectory)
@@ -230,8 +334,12 @@ struct DeviceTests {
         #expect(card.files.contains("Paul/Un/Trop.mp3") && !card.files.contains { $0.contains("._") || $0.hasSuffix(".tmp") })
         #expect(FileStream.names(in: volume)?.contains("._Music") == false)
         card.options.removesOthers = true
+        card.options.bitrate = 128
+        try shelf.file("e.flac", [.title: "Volets", .artist: "Nina", .album: "Marée", .trackNumber: "4"], from: "son.flac")
+        await shelf.library.refresh()
         try await card.sync { $0.tags[.artist] == "Nina" }
-        #expect(card.files == ["Nina/Marée/02 - Écume.mp3", "Nina/Marée/03 - Phare.mp3"])
+        #expect(card.files == ["Nina/Marée/02 - Écume.mp3", "Nina/Marée/03 - Phare.mp3", "Nina/Marée/04 - Volets.m4a"])
+        #expect(try TagFile.read(card.folder.appending(path: "Nina/Marée/04 - Volets.m4a")).info.format == .aac)
         #expect(FileStream.names(in: card.folder).map(Set.init) == [".sillon.json", "Nina"])
     }
 }
