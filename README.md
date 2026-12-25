@@ -91,7 +91,7 @@ Le projet est signé avec mon équipe : choisis la tienne dans Xcode, onglet *Si
 scripts/build.sh          # compile l'app (Debug)
 scripts/test.sh           # tests du moteur, de l'app, et SwiftLint
 scripts/test-device.sh    # essaie la copie sur une vraie carte FAT32 (image disque)
-scripts/test-ui.sh        # reconnaît, enregistre et fait défiler dans toutes les rubriques, sur des copies de la discothèque fictive
+scripts/test-ui.sh        # parcourt toute la vraie app en enregistrant, sur des copies de la discothèque fictive
 scripts/strings.sh        # relève les textes à traduire dans le catalogue
 uv run scripts/demo-library.py                               # fabrique une discothèque fictive dans .build/demo
 uv run scripts/test-mcp.py                                   # parle au serveur MCP comme un assistant, avec cette discothèque

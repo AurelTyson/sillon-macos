@@ -8,9 +8,9 @@ import UniformTypeIdentifiers
 /// Met l'app dans un état donné, photographie sa fenêtre, puis quitte.
 /// `Sillon -capture /chemin/image.png -scenario albums -libraryFolder /tmp/x -demo /chemin/musique`
 enum CaptureScenario {
-    private static var defaults: UserDefaults { .standard }
+    static var defaults: UserDefaults { .standard }
 
-    private static let settingsTitle = Bundle.main.preferredLocalizations.first == "en" ? "Settings" : "Réglages", guideTitle = String(localized: "Guide de Sillon")
+    static let settingsTitle = Bundle.main.preferredLocalizations.first == "en" ? "Settings" : "Réglages", guideTitle = String(localized: "Guide de Sillon")
 
     static var isRequested: Bool { defaults.string(forKey: "capture") != nil }
 
@@ -53,7 +53,7 @@ enum CaptureScenario {
     }
 
     /// Valide la feuille ouverte, comme le ferait la touche Retour.
-    private static func pressReturn() {
+    static func pressReturn() {
         guard let sheet = NSApp.windows.compactMap(\.attachedSheet).first, let event = NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: sheet.windowNumber,
             context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36
@@ -61,9 +61,17 @@ enum CaptureScenario {
         if !sheet.performKeyEquivalent(with: event) { print("Capture : la feuille n’a pas pris la touche Retour") }
     }
 
+    /// Ouvre le guide par le menu Aide, comme l'utilisateur.
+    static func openGuide() {
+        guard let help = NSApp.mainMenu?.items.last?.submenu else { return print("Capture : menu Aide introuvable") }
+        print("Capture : menu \(help.title) : \(help.items.map(\.title))")
+        help.performActionForItem(at: help.indexOfItem(withTitle: guideTitle))
+    }
+
     /// Ce qui se parcourt au lieu de se préparer : les pages du didacticiel, et le guide ouvert par ses vraies commandes.
     private static func visit(_ scenario: String, _ app: AppModel) async {
-        if scenario == "epreuve" { return await stress(app) }
+        if scenario == "epreuve" { return await stressLists(app) }
+        if scenario == "epreuve-fenetres" { return await stressWindows(app) }
         if scenario.hasPrefix("didacticiel-"), let page = Int(scenario.dropFirst("didacticiel-".count)) {
             for number in 2..<max(3, page + 1) {
                 pressReturn()
@@ -73,9 +81,7 @@ enum CaptureScenario {
             }
             try? await Task.sleep(for: .seconds(1))
         } else if scenario.hasPrefix("guide") {
-            guard let help = NSApp.mainMenu?.items.last?.submenu else { return print("Capture : menu Aide introuvable") }
-            print("Capture : menu \(help.title) : \(help.items.map(\.title))")
-            help.performActionForItem(at: help.indexOfItem(withTitle: guideTitle))
+            openGuide()
             if let topic = GuideTopic.allCases.first(where: { scenario == "guide-\($0)" }) { app.guideTopic = topic }
             try? await Task.sleep(for: .seconds(2))
         } else if scenario.hasSuffix("-aide") {
@@ -90,54 +96,7 @@ enum CaptureScenario {
         }
     }
 
-    /// Le parcours de `scripts/test-ui.sh` : reconnaît, applique et enregistre, puis modifie, enregistre et fait défiler chaque rubrique.
-    private static func stress(_ app: AppModel) async {
-        let library = app.library, browser = app.browser
-        // Sans tampon, le journal dit encore où l'app s'est arrêtée.
-        setvbuf(stdout, nil, _IONBF, 0)
-        app.showRecognition(ids(library) { $0.fileName.contains("Paul Verneuil") })
-        try? await Task.sleep(for: .seconds(2))
-        pressReturn()
-        try? await Task.sleep(for: .seconds(1))
-        print("Épreuve : \(library.dirtyCount) morceaux reconnus à enregistrer")
-        await library.save()
-        guard let first = library.tracks.first?.row, let list = library.playlists.first, let smart = library.smartPlaylists.first else { return }
-        let sections: [Browser.Section] = [
-            .tracks, .unsaved, .incomplete, .recent, .duplicates, .album(first.albumKey), .artist(first.artist),
-            .playlist(list.id), .smartPlaylist(smart.id), .albums, .artists, .genres, .statistics,
-        ]
-        for (step, section) in (sections + sections).enumerated() {
-            // Un seul morceau, puis tous.
-            for count in [1, library.tracks.count] {
-                print("Étape \(step) : \(section), \(count) au plus")
-                browser.section = section
-                try? await Task.sleep(for: .milliseconds(150))
-                let targets = Array((browser.rowIDs.isEmpty ? library.tracks.map(\.id) : browser.rowIDs).prefix(count))
-                browser.selection = Set(targets)
-                library.edit(targets, named: "Essai") { $0[.title] += "x"; $0[.album] = "Album \(step)" }
-                try? await Task.sleep(for: .milliseconds(200))
-                await library.save()
-                try? await Task.sleep(for: .milliseconds(200))
-                await scrollEverything()
-            }
-        }
-        print("Épreuve : \(library.dirtyCount) morceaux en attente, \(library.report?.failures.count ?? 0) échecs")
-    }
-
-    /// Fait défiler les listes de bout en bout, pour que leurs cellules se dessinent et disparaissent.
-    private static func scrollEverything() async {
-        func scrollViews(in view: NSView) -> [NSScrollView] { (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews) }
-        for step in 0..<8 {
-            for view in NSApp.windows.compactMap(\.contentView).flatMap(scrollViews) {
-                let bottom = max(0, (view.documentView?.frame.height ?? 0) - view.contentSize.height)
-                view.contentView.scroll(to: CGPoint(x: 0, y: step.isMultiple(of: 2) ? bottom : 0))
-                view.reflectScrolledClipView(view.contentView)
-            }
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-    }
-
-    private static func ids(_ library: Library, _ matches: (TrackRow) -> Bool) -> [UUID] {
+    static func ids(_ library: Library, _ matches: (TrackRow) -> Bool) -> [UUID] {
         library.tracks.map(\.row).filter(matches).sorted { $0.albumOrder < $1.albumOrder }.map(\.id)
     }
 
@@ -208,7 +167,7 @@ enum CaptureScenario {
 
     /// Répond à la place de Shazam : un morceau par fichier, d'après son nom, et un inconnu.
     nonisolated static var demoSongs: TrackRecognition.Listen? {
-        guard ["shazam", "epreuve"].contains(UserDefaults.standard.string(forKey: "scenario")) else { return nil }
+        guard ["shazam", "epreuve", "epreuve-fenetres"].contains(UserDefaults.standard.string(forKey: "scenario")) else { return nil }
         return { file in
             let title = demoTitles.first { file.lastPathComponent.localizedStandardContains($0) } ?? ""
             guard title != "Aux abris" else { return nil }
@@ -228,7 +187,7 @@ enum CaptureScenario {
 
     /// Répond à la place de MusicBrainz pour l'album inventé de la discothèque de démonstration.
     nonisolated static var demoCatalog: AlbumCatalog? {
-        guard UserDefaults.standard.string(forKey: "scenario") == "internet" else { return nil }
+        guard ["internet", "epreuve-fenetres"].contains(UserDefaults.standard.string(forKey: "scenario")) else { return nil }
         let artist = #""artist-credit": [{"name": "Paul Verneuil"}]"#
         let tracks = demoTitles.enumerated().map { index, title in
             #"{"id": "t\#(index)", "position": \#(index + 1), "title": "\#(title)", \#(artist)}"#

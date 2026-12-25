@@ -33,7 +33,7 @@ App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum
 ## Vérifier
 
 - `scripts/test.sh` avant chaque commit.
-- `scripts/test-ui.sh` après un changement dans une vue, et toujours avant de publier : il attrape une vue qui arrête l'app en se dessinant.
+- `scripts/test-ui.sh` après un changement dans une vue, et toujours avant de publier : il attrape une vue qui arrête l'app en se dessinant. Une feuille, une fenêtre ou une rubrique ajoutée s'ajoute aussi à `StressScenario`.
 - `scripts/verify-with-mutagen.sh` après un changement dans l'écriture des tags : mutagen relit nos fichiers.
 - `scripts/test-device.sh` après un changement dans `Sillon/Device/`.
 - `uv run scripts/test-mcp.py` après un changement dans `Sillon/Assistant/` ou dans le démarrage de l'app.
