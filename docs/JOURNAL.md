@@ -54,6 +54,8 @@ Le service ShazamKit s'active sur l'identifiant de l'app, dans le portail dével
 
 **Plantage à l'enregistrement, corrigé en 1.4.1.** Une cellule du tableau lisait `AppModel` dans l'environnement SwiftUI, absent quand macOS la dessine trop tôt : l'app s'arrêtait, en enregistrant ou en faisant défiler. Le défaut datait de la 1.0.0. Les tests ne dessinent aucune fenêtre et ne pouvaient pas le voir : `scripts/test-ui.sh` rejoue maintenant ce parcours dans la vraie app, puis ouvre toutes les feuilles et les fenêtres. Il plantait à chaque fois avant la correction, et n'a trouvé le défaut nulle part ailleurs.
 
+La 1.4.0 s'est mise à jour toute seule vers la 1.4.1 depuis GitHub. Pour refaire cet essai, ouvrir l'app avec `open` : lancée depuis un terminal, macOS lui interdit de remplacer une app notarisée, et Sparkle demande au lieu d'installer.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
