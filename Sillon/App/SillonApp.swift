@@ -1,0 +1,69 @@
+import SwiftUI
+
+@main
+struct SillonApp: App {
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+    private let app = AppModel.shared
+
+    var body: some Scene {
+        Window("Sillon", id: "main") {
+            MainView()
+                .environment(app)
+                .frame(minWidth: 900, minHeight: 520)
+        }
+        .defaultSize(width: 1360, height: 840)
+        .commands { AppCommands(app: app) }
+
+        Settings {
+            SettingsView().environment(app)
+        }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var app: AppModel { .shared }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !ProcessInfo.processInfo.isTesting else { return }
+        #if DEBUG
+        if CaptureScenario.isRequested { return }
+        #endif
+        app.updater.start()
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) { app.open(urls) }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        guard app.library.isLoaded, app.library.activity == nil else { return }
+        Task { await app.library.refresh() }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let library = app.library
+        library.endTyping()
+        guard library.dirtyCount > 0 else {
+            _ = library.finish(saving: false)
+            return .terminateNow
+        }
+        let alert = NSAlert()
+        alert.messageText = "Enregistrer les modifications avant de quitter ?"
+        alert.informativeText = "\(Formats.tracks(library.dirtyCount)) en attente. Sans enregistrement, les fichiers restent comme avant."
+        alert.addButton(withTitle: "Enregistrer")
+        alert.addButton(withTitle: "Annuler")
+        alert.addButton(withTitle: "Ne pas enregistrer").hasDestructiveAction = true
+        switch alert.runModal() {
+        // Un échec s'affiche dans la fenêtre : on ne quitte pas par-dessus.
+        case .alertFirstButtonReturn: return library.finish(saving: true) ? .terminateNow : .terminateCancel
+        case .alertSecondButtonReturn: return .terminateCancel
+        default:
+            _ = library.finish(saving: false)
+            return .terminateNow
+        }
+    }
+}
+
+extension ProcessInfo {
+    var isTesting: Bool { environment["XCTestConfigurationFilePath"] != nil }
+}

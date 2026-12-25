@@ -1,0 +1,163 @@
+import AppKit
+import Observation
+import TagKit
+import UniformTypeIdentifiers
+
+/// Assemble les morceaux de l'app et porte les actions partagées par les menus, la barre d'outils et les raccourcis.
+@Observable
+final class AppModel {
+    static let shared = AppModel()
+
+    enum Sheet: Identifiable {
+        case batch([UUID], [BatchOperation])
+        case export([ExportItem])
+        case smartPlaylist(SmartPlaylist)
+
+        var id: String {
+            switch self {
+            case .batch: "batch"
+            case .export: "export"
+            case .smartPlaylist(let list): list.id.uuidString
+            }
+        }
+    }
+
+    let library: Library
+    let browser: Browser
+    let player: Player
+    let updater = Updater()
+
+    var sheet: Sheet?
+    var showsInspector = UserDefaults.standard.object(forKey: "showsInspector") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showsInspector, forKey: "showsInspector") }
+    }
+    /// Playlist dont le nom est en cours de saisie dans la barre latérale.
+    var renamedPlaylist: UUID?
+    private(set) var clipboard: AudioTags?
+
+    init(folder: URL = UserDefaults.standard.string(forKey: "libraryFolder").map { URL(filePath: $0) } ?? LibraryStorage.defaultFolder) {
+        library = Library(folder: folder)
+        browser = Browser(library: library)
+        player = Player(library: library)
+        library.writeOptions = { Preferences.writeOptions }
+    }
+
+    // MARK: - Fichiers
+
+    func chooseFiles() {
+        let panel = NSOpenPanel()
+        panel.message = "Choisis des morceaux, des dossiers ou des playlists M3U."
+        panel.prompt = "Ajouter"
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [.audio, .folder, .m3uPlaylist]
+        guard panel.runModal() == .OK else { return }
+        let urls = panel.urls
+        Task { await library.add(urls) }
+    }
+
+    func open(_ urls: [URL]) {
+        Task {
+            await library.load()
+            let ids = await library.add(urls)
+            guard !ids.isEmpty else { return }
+            browser.section = .tracks
+            browser.selection = Set(ids)
+        }
+    }
+
+    func reveal(_ ids: some Sequence<UUID>) {
+        NSWorkspace.shared.activateFileViewerSelecting(library.tracks(ids).map(\.saved.url))
+    }
+
+    func relocate(_ ids: Set<UUID>) {
+        let panel = NSOpenPanel()
+        panel.message = "Dans quel dossier chercher ces fichiers ?"
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        guard panel.runModal() == .OK, let folder = panel.url else { return }
+        Task { await library.relocate(ids, in: folder) }
+    }
+
+    // MARK: - Tags
+
+    func copyTags() {
+        guard let track = browser.selectedTracks.first else { return }
+        ArtworkLoader.keep(track.tags.artworks, from: track.saved.url)
+        clipboard = track.tags
+    }
+
+    /// Colle tout sauf ce qui est propre à chaque morceau.
+    func pasteTags() {
+        guard let clipboard else { return }
+        let personal: Set<TagField> = [.title, .trackNumber, .titleSort, .isrc, .lyrics, .rating]
+        library.edit(browser.selectedIDs, named: "Coller les tags") { tags in
+            for field in TagField.allCases where !personal.contains(field) && !clipboard[field].isEmpty {
+                tags[field] = clipboard[field]
+            }
+            if !clipboard.artworks.isEmpty { tags.artworks = clipboard.artworks }
+        }
+    }
+
+    func rate(_ stars: Int) {
+        library.edit(browser.selectedIDs, named: "Noter") { $0.stars = stars }
+    }
+
+    // MARK: - Lot et export
+
+    func showBatch(_ operations: [BatchOperation] = []) {
+        library.endTyping()
+        let ids = browser.targetIDs
+        if !ids.isEmpty { sheet = .batch(ids, operations) }
+    }
+
+    func showExport() {
+        switch browser.section {
+        case .playlist(let id) where browser.selection.isEmpty:
+            exportPlaylists([id])
+        default:
+            let ids = browser.targetIDs
+            if !ids.isEmpty { sheet = .export([ExportItem(name: currentTitle, trackIDs: ids)]) }
+        }
+    }
+
+    func exportPlaylists(_ ids: [UUID]) {
+        let items = ids.compactMap(library.playlist).map { ExportItem(name: $0.name, trackIDs: $0.trackIDs) }
+        if !items.isEmpty { sheet = .export(items) }
+    }
+
+    func createPlaylist(with ids: [UUID]) {
+        let id = library.createPlaylist(with: ids)
+        browser.section = .playlist(id)
+        renamedPlaylist = id
+    }
+
+    var currentTitle: String {
+        switch browser.section {
+        case .tracks: "Morceaux"
+        case .recent: "Ajouts récents"
+        case .unsaved: "Non enregistrés"
+        case .incomplete: "À compléter"
+        case .duplicates: "Doublons"
+        case .albums: "Albums"
+        case .artists: "Artistes"
+        case .genres: "Genres"
+        case .album(let key): key.title
+        case .artist(let name), .genre(let name): name
+        case .folder(let url): url.lastPathComponent
+        case .playlist(let id): library.playlist(id)?.name ?? "Playlist"
+        case .smartPlaylist(let id): library.smartPlaylist(id)?.name ?? "Playlist"
+        }
+    }
+}
+
+extension UTType {
+    static var m3uPlaylist: UTType { UTType("public.m3u-playlist") ?? .playlist }
+}
+
+/// Une liste à exporter : une playlist, une sélection ou la vue en cours.
+struct ExportItem: Identifiable {
+    let id = UUID()
+    var name: String
+    var trackIDs: [UUID]
+}

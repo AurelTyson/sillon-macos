@@ -1,0 +1,134 @@
+import Foundation
+import TagKit
+
+/// Une étape dans la fenêtre de traitement, avec une identité stable pour la liste.
+struct BatchStep: Identifiable, Equatable {
+    let id = UUID()
+    var operation: BatchOperation
+}
+
+extension BatchOperation {
+    /// Étapes proposées dans le menu « Ajouter une étape », groupées par usage.
+    static let templates: [[BatchOperation]] = [
+        [
+            .set(field: .album, value: ""),
+            .clear(fields: [.comment]),
+            .copy(from: .artist, to: .albumArtist),
+            .swap(.artist, .title),
+        ],
+        [
+            .replace(fields: [], find: "", with: "", isRegex: false, matchesCase: false),
+            .changeCase(fields: [.title, .artist, .album], .title),
+            .cleanup(CleanupOptions()),
+        ],
+        [
+            .number(start: 1, digits: 1, setsTotal: true, restartsPerAlbum: false),
+            .readFileName(pattern: "{piste} - {artiste} - {titre}"),
+            .rename(pattern: "{piste} - {artiste} - {titre}"),
+        ],
+        [
+            .resizeArtwork(side: 800, quality: 0.85),
+            .removeArtwork,
+        ],
+    ]
+
+    var label: String {
+        switch self {
+        case .set: "Remplir un champ"
+        case .clear: "Vider des champs"
+        case .replace: "Rechercher et remplacer"
+        case .changeCase: "Changer la casse"
+        case .cleanup: "Nettoyer"
+        case .number: "Numéroter les pistes"
+        case .copy: "Copier un champ"
+        case .swap: "Échanger deux champs"
+        case .readFileName: "Lire le nom du fichier"
+        case .rename: "Renommer les fichiers"
+        case .setArtwork: "Mettre une pochette"
+        case .resizeArtwork: "Réduire les pochettes"
+        case .removeArtwork: "Retirer les images"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .set: "pencil"
+        case .clear: "eraser"
+        case .replace: "text.magnifyingglass"
+        case .changeCase: "textformat"
+        case .cleanup: "sparkles"
+        case .number: "number"
+        case .copy: "doc.on.doc"
+        case .swap: "arrow.left.arrow.right"
+        case .readFileName: "arrow.right.doc.on.clipboard"
+        case .rename: "character.cursor.ibeam"
+        case .setArtwork: "photo"
+        case .resizeArtwork: "arrow.down.right.and.arrow.up.left"
+        case .removeArtwork: "photo.badge.minus"
+        }
+    }
+}
+
+/// Ce qu'un traitement change dans un morceau.
+nonisolated struct BatchChange: Identifiable, Sendable {
+    struct Line: Identifiable, Sendable {
+        var id: String { label }
+        let label: String
+        let before: String
+        let after: String
+    }
+
+    let id: UUID
+    let title: String
+    let lines: [Line]
+}
+
+nonisolated enum BatchRunner {
+    /// Aperçu : ce qui changerait, sans décoder d'image.
+    @concurrent static func preview(_ operations: [BatchOperation], on snapshots: [(id: UUID, snapshot: Snapshot)]) async -> [BatchChange] {
+        let items = snapshots.map { BatchItem(id: $0.id, tags: $0.snapshot.tags, url: $0.snapshot.url) }
+        let results = BatchEngine().run(operations, on: items)
+        return zip(items, results).compactMap { before, after in
+            let lines = lines(from: before, to: after)
+            guard !lines.isEmpty else { return nil }
+            let title = before.tags[.title].isEmpty ? before.fileName : before.tags[.title]
+            return BatchChange(id: before.id, title: title, lines: lines)
+        }
+    }
+
+    private static func lines(from before: BatchItem, to after: BatchItem) -> [BatchChange.Line] {
+        var lines = TagField.allCases.compactMap { field in
+            before.tags[field] == after.tags[field]
+                ? nil : BatchChange.Line(label: field.label, before: before.tags[field], after: after.tags[field])
+        }
+        if before.tags.extras != after.tags.extras {
+            lines.append(.init(label: "Autres champs", before: "\(before.tags.extras.count)", after: "\(after.tags.extras.count)"))
+        }
+        if before.tags.artworks != after.tags.artworks {
+            lines.append(.init(label: "Images", before: describe(before.tags.artworks), after: describe(after.tags.artworks)))
+        }
+        if before.url != after.url {
+            let folder = before.url.deletingLastPathComponent()
+            lines.append(.init(
+                label: "Fichier", before: before.url.lastPathComponent, after: M3U.relativePath(of: after.url, from: folder)
+            ))
+        }
+        return lines
+    }
+
+    private static func describe(_ artworks: [Artwork]) -> String {
+        artworks.map { "\($0.width) × \($0.height)" }.joined(separator: ", ")
+    }
+
+    /// Résultat complet. `files` donne le fichier sur le disque de chaque morceau, où lire les images.
+    @concurrent static func run(
+        _ operations: [BatchOperation], on snapshots: [(id: UUID, snapshot: Snapshot)], files: [URL: URL]
+    ) async -> [UUID: Snapshot] {
+        let engine = BatchEngine { artwork, url, side, quality in
+            ArtworkLoader.resize(artwork, in: files[url] ?? url, side: side, quality: quality)
+        }
+        let items = snapshots.map { BatchItem(id: $0.id, tags: $0.snapshot.tags, url: $0.snapshot.url) }
+        let results = engine.run(operations, on: items).map { ($0.id, Snapshot(url: $0.url, tags: $0.tags)) }
+        return Dictionary(results, uniquingKeysWith: { first, _ in first })
+    }
+}
