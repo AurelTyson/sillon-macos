@@ -11,7 +11,7 @@ Une app native en SwiftUI, pour macOS 26 et suivants.
 
 Télécharge la [dernière version](https://github.com/AurelTyson/sillon-macos/releases/latest), ouvre l'archive et glisse Sillon dans le dossier Applications.
 
-L'app n'est pas encore notarisée par Apple : macOS la bloque au premier lancement. Pour l'autoriser, va dans Réglages Système › Confidentialité et sécurité.
+L'app est signée et notarisée par Apple. Ensuite, elle se met à jour toute seule.
 
 ## Ce qu'on peut faire
 
@@ -77,4 +77,7 @@ scripts/capture.sh docs/captures album lot sombre:playlist   # refait des captur
 `scripts/test-update.sh` essaie une vraie mise à jour en local, sans rien publier.
 
 L'app cherche ses mises à jour dans les versions GitHub de `AurelTyson/sillon-macos` : le dépôt doit être public.
-Pour que l'app s'ouvre sans avertissement sur un autre Mac, il faut aussi un certificat *Developer ID Application* et la notarisation (variable `NOTARY_PROFILE`).
+Pour que l'app s'ouvre sans avertissement sur un autre Mac, le script la signe et la fait notariser. Il lui faut, une fois pour toutes :
+
+- un certificat *Developer ID Application* dans le trousseau ;
+- un profil créé avec `xcrun notarytool store-credentials sillon --team-id A6GX9BV832` et un mot de passe pour application.

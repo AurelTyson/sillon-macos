@@ -28,8 +28,9 @@
 
 **Version 1.1.0, le même jour.** La 1.0.0 téléchargée depuis GitHub a trouvé et installé la 1.1.0 toute seule : la chaîne de mise à jour marche pour de vrai.
 
+**Notarisation (1.1.1).** Avec plusieurs équipes sur le même compte Apple, Xcode n'arrivait pas à créer le certificat Developer ID : il a été demandé depuis Trousseaux d'accès et créé sur developer.apple.com, en y choisissant l'équipe. `release.sh` s'arrête si Apple refuse l'app ou si macOS ne l'accepte pas.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
 
-- Certificat Developer ID et notarisation, pour distribuer l'app.
