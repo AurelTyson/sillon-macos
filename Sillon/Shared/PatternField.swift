@@ -15,9 +15,9 @@ struct PatternField: View {
             TextField(prompt, text: $text)
             Menu("Jetons") {
                 ForEach(Self.common) { token($0.label, $0.token) }
-                token("Année", NamePattern.yearToken)
-                if offersFileName { token("Nom du fichier", NamePattern.fileNameToken) }
-                if offersSkip { token("Partie à ignorer", NamePattern.skipToken) }
+                token(String(localized: "Année"), NamePattern.yearToken)
+                if offersFileName { token(String(localized: "Nom du fichier"), NamePattern.fileNameToken) }
+                if offersSkip { token(String(localized: "Partie à ignorer"), NamePattern.skipToken) }
                 Menu("Autres") {
                     ForEach(TagField.allCases.filter { !Self.common.contains($0) }) { token($0.label, $0.token) }
                 }
@@ -45,14 +45,15 @@ struct LayoutPicker: View {
             Text("Personnalisé").tag("")
         }
         if selection.wrappedValue.isEmpty {
-            PatternField(text: $pattern, prompt: "Modèle", offersFileName: true)
+            PatternField(text: $pattern, prompt: String(localized: "Modèle"), offersFileName: true)
             Note("Un « / » crée un dossier. {piste:2} donne 01, 02…")
         }
     }
 
     private var selection: Binding<String> {
         Binding {
-            isCustom || !FileLayout.presets.contains { $0.pattern == pattern } ? "" : pattern
+            // Un modèle gardé dans une autre langue reste celui de la liste.
+            isCustom ? "" : FileLayout.presets.first { NamePattern($0.pattern) == NamePattern(pattern) }?.pattern ?? ""
         } set: { new in
             isCustom = new.isEmpty
             if !new.isEmpty { pattern = new }
@@ -61,13 +62,13 @@ struct LayoutPicker: View {
 }
 
 struct Note: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
     var body: some View { Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
 }
 
 struct Warning: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
     var body: some View { Label(text, systemImage: "exclamationmark.triangle.fill").font(.caption).symbolRenderingMode(.multicolor) }
 }

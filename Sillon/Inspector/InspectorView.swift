@@ -9,6 +9,15 @@ struct InspectorView: View {
     enum Tab: String, CaseIterable, Identifiable {
         case tags = "Tags", images = "Images", lyrics = "Paroles", file = "Fichier"
         var id: Self { self }
+
+        var label: LocalizedStringKey {
+            switch self {
+            case .tags: "Tags"
+            case .images: "Images"
+            case .lyrics: "Paroles"
+            case .file: "Fichier"
+            }
+        }
     }
 
     var body: some View {
@@ -19,7 +28,7 @@ struct InspectorView: View {
             VStack(spacing: 0) {
                 InspectorHeader(ids: ids)
                 Picker("Rubrique", selection: $tab) {
-                    ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(Tab.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -52,7 +61,7 @@ private struct InspectorHeader: View {
             VStack(alignment: .leading, spacing: 3) {
                 if let track = tracks.first, tracks.count == 1 {
                     Text(track.row.displayTitle).font(.title3.bold()).lineLimit(2)
-                    Text(track.row.artist.isEmpty ? "Artiste inconnu" : track.row.artist).foregroundStyle(.secondary).lineLimit(1)
+                    Text(track.row.artist.isEmpty ? String(localized: "Artiste inconnu") : track.row.artist).foregroundStyle(.secondary).lineLimit(1)
                     StarsView(stars: track.row.stars) { app.rate($0) }.padding(.top, 3)
                 } else {
                     Text(Formats.tracks(tracks.count)).font(.title3.bold())
@@ -93,21 +102,21 @@ private struct TagsPane: View {
                 field(.albumArtist)
                 HStack(alignment: .top, spacing: 10) { field(.genre); field(.date).frame(width: 96) }
                 HStack(alignment: .top, spacing: 10) {
-                    PairField(label: "Piste", ids: ids, number: .trackNumber, total: .trackTotal)
-                    PairField(label: "Disque", ids: ids, number: .discNumber, total: .discTotal)
+                    PairField(label: String(localized: "Piste"), ids: ids, number: .trackNumber, total: .trackTotal)
+                    PairField(label: String(localized: "Disque"), ids: ids, number: .discNumber, total: .discTotal)
                 }
                 HStack(alignment: .top, spacing: 10) { field(.bpm); field(.initialKey) }
                 CompilationToggle(ids: ids)
                 field(.comment)
 
-                section("Détails", isExpanded: $showsDetails, [
+                section(String(localized: "Détails"), isExpanded: $showsDetails, [
                     .subtitle, .discSubtitle, .grouping, .mood, .language, .originalDate, .publisher, .copyright,
                     .catalogNumber, .barcode, .isrc, .mediaType, .website, .encodedBy, .encoderSettings,
                 ])
-                section("Crédits et classique", isExpanded: $showsCredits, [
+                section(String(localized: "Crédits et classique"), isExpanded: $showsCredits, [
                     .composer, .lyricist, .conductor, .remixer, .work, .movementName, .movementNumber, .movementTotal,
                 ])
-                section("Ordre de tri", isExpanded: $showsSort, [.titleSort, .artistSort, .albumSort, .albumArtistSort, .composerSort])
+                section(String(localized: "Ordre de tri"), isExpanded: $showsSort, [.titleSort, .artistSort, .albumSort, .albumArtistSort, .composerSort])
                 DisclosureGroup("Autres champs", isExpanded: $showsExtras) { ExtrasEditor(ids: ids).padding(.top, 8) }
                     .font(.headline)
             }
@@ -275,7 +284,7 @@ private struct CompilationToggle: View {
         let tracks = app.library.tracks(ids)
         Toggle("Fait partie d’une compilation", sources: tracks.map { track in
             Binding(get: { track.tags.isCompilation }, set: { isOn in
-                app.library.edit(ids, named: "Compilation") { $0.isCompilation = isOn }
+                app.library.edit(ids, named: String(localized: "Compilation")) { $0.isCompilation = isOn }
             })
         }, isOn: \.self)
     }
@@ -347,7 +356,7 @@ private struct ExtrasEditor: View {
     }
 
     private func remove(_ slot: Slot) {
-        app.library.edit(ids, named: "Supprimer un champ") { tags in
+        app.library.edit(ids, named: String(localized: "Supprimer un champ")) { tags in
             if let index = slot.index(in: tags) { tags.extras.remove(at: index) }
         }
     }
@@ -355,7 +364,7 @@ private struct ExtrasEditor: View {
     private func add() {
         let key = newKey.trimmingCharacters(in: .whitespaces)
         guard !key.isEmpty else { return }
-        app.library.edit(ids, named: "Ajouter un champ") { $0.extras.append(ExtraField(key: key, value: "")) }
+        app.library.edit(ids, named: String(localized: "Ajouter un champ")) { $0.extras.append(ExtraField(key: key, value: "")) }
         newKey = ""
     }
 }

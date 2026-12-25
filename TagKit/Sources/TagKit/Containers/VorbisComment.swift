@@ -13,9 +13,9 @@ struct VorbisComment {
     init(_ bytes: Bytes) throws {
         var offset = 0
         func next() throws -> Bytes {
-            guard offset + 4 <= bytes.count else { throw TagError.corrupted("commentaires Vorbis") }
+            guard offset + 4 <= bytes.count else { throw TagError.corrupted(String(localized: "commentaires Vorbis")) }
             let size = bytes.le32(offset)
-            guard offset + 4 + size <= bytes.count else { throw TagError.corrupted("commentaires Vorbis") }
+            guard offset + 4 + size <= bytes.count else { throw TagError.corrupted(String(localized: "commentaires Vorbis")) }
             defer { offset += 4 + size }
             return Bytes(bytes[offset + 4..<offset + 4 + size])
         }

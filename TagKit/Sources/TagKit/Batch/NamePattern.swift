@@ -14,7 +14,12 @@ public struct NamePattern: Equatable, Sendable {
         case skip
     }
 
-    public static let yearToken = "annee", fileNameToken = "fichier", skipToken = "ignorer"
+    public static var yearToken: String { Wording.isFrench ? "annee" : "year" }
+    public static var fileNameToken: String { Wording.isFrench ? "fichier" : "filename" }
+    public static var skipToken: String { Wording.isFrench ? "ignorer" : "skip" }
+
+    /// Le modèle proposé pour nommer un fichier, et pour lire son nom.
+    public static var standard: String { "{\(TagField.trackNumber.token)} - {\(TagField.artist.token)} - {\(TagField.title.token)}" }
 
     let parts: [Part]
     /// Jetons inconnus, à signaler à l'écran.
@@ -55,12 +60,10 @@ public struct NamePattern: Equatable, Sendable {
 
     private static func part(_ name: String, width: Int?) -> Part? {
         switch name {
-        case yearToken, "year": return .year
-        case fileNameToken, "filename": return .fileName
-        case skipToken, "skip": return .skip
-        default:
-            let field = TagField.allCases.first { $0.token == name || $0.rawValue.lowercased() == name }
-            return field.map { .field($0, width: width) }
+        case "annee", "year": .year
+        case "fichier", "filename": .fileName
+        case "ignorer", "skip": .skip
+        default: TagField.named(name).map { .field($0, width: width) }
         }
     }
 

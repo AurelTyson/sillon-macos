@@ -5,10 +5,10 @@ public enum LetterCase: String, Codable, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .title: "Majuscule À Chaque Mot"
-        case .sentence: "Majuscule au début"
-        case .upper: "TOUT EN MAJUSCULES"
-        case .lower: "tout en minuscules"
+        case .title: String(localized: "Majuscule À Chaque Mot")
+        case .sentence: String(localized: "Majuscule au début")
+        case .upper: String(localized: "TOUT EN MAJUSCULES")
+        case .lower: String(localized: "tout en minuscules")
         }
     }
 

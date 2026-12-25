@@ -98,7 +98,7 @@ nonisolated struct FieldValue: Decodable, Sendable {
 nonisolated extension TagField {
     init(assistantName name: String) throws {
         guard let field = TagField(rawValue: name) else {
-            throw AssistantError("Champ inconnu : « \(name) ». Champs possibles : \(TagField.allCases.map(\.rawValue).joined(separator: ", ")).")
+            throw AssistantError(String(localized: "Champ inconnu : « \(name) ». Champs possibles : \(TagField.allCases.map(\.rawValue).joined(separator: ", "))."))
         }
         self = field
     }
@@ -106,7 +106,11 @@ nonisolated extension TagField {
     func checked(_ value: String) throws -> String {
         guard isNumeric, !value.isEmpty else { return value }
         guard let number = Int(value), number >= 0, self != .rating || number <= 5 else {
-            throw AssistantError("« \(value) » ne va pas dans \(rawValue) : il faut un nombre entier\(self == .rating ? " de 0 à 5" : "").")
+            throw AssistantError(
+                self == .rating
+                    ? String(localized: "« \(value) » ne va pas dans \(rawValue) : il faut un nombre entier de 0 à 5.")
+                    : String(localized: "« \(value) » ne va pas dans \(rawValue) : il faut un nombre entier.")
+            )
         }
         return self == .rating && number == 0 ? "" : value
     }
@@ -142,7 +146,7 @@ nonisolated struct BatchRequest: Decodable, Sendable {
 
         func operation() throws -> BatchOperation {
             func need<Value>(_ value: Value?, _ name: String) throws -> Value {
-                guard let value else { throw AssistantError("L'étape \(action.rawValue) a besoin de « \(name) ».") }
+                guard let value else { throw AssistantError(String(localized: "L'étape \(action.rawValue) a besoin de « \(name) ».")) }
                 return value
             }
             let fields = try (fields ?? []).map(TagField.init(assistantName:))
@@ -150,12 +154,12 @@ nonisolated struct BatchRequest: Decodable, Sendable {
             case .set:
                 return .set(field: try TagField(assistantName: need(field, "field")), value: try need(value, "value"))
             case .clear:
-                guard !fields.isEmpty else { throw AssistantError("L'étape clear a besoin de « fields ».") }
+                guard !fields.isEmpty else { throw AssistantError(String(localized: "L'étape clear a besoin de « fields ».")) }
                 return .clear(fields: fields)
             case .replace:
                 let find = try need(find, "find")
                 guard BatchEngine.expression(find, isRegex: regex ?? false, matchesCase: matchCase ?? false) != nil else {
-                    throw AssistantError("« \(find) » n'est pas une recherche valable.")
+                    throw AssistantError(String(localized: "« \(find) » n'est pas une recherche valable."))
                 }
                 return .replace(fields: fields, find: find, with: with ?? "", isRegex: regex ?? false, matchesCase: matchCase ?? false)
             case .changeCase:
@@ -195,7 +199,7 @@ nonisolated struct BatchRequest: Decodable, Sendable {
     let apply: Bool?
 
     func apply(to tracks: [Track]) throws -> [AudioTags] {
-        guard !steps.isEmpty else { throw AssistantError("Il faut au moins une étape.") }
+        guard !steps.isEmpty else { throw AssistantError(String(localized: "Il faut au moins une étape.")) }
         let items = tracks.map { BatchItem(id: $0.id, tags: $0.saved.tags, url: $0.saved.url) }
         return BatchEngine().run(try steps.map { try $0.operation() }, on: items).map(\.tags)
     }

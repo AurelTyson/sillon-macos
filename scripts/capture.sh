@@ -2,10 +2,12 @@
 # Photographie Sillon dans plusieurs états, sur la discothèque de démonstration.
 # Usage : scripts/capture.sh dossier scénario…
 # Préfixe « sombre: » pour le mode sombre, suffixe « @Images » pour un onglet de l’éditeur.
+# LANGUE=en scripts/capture.sh … pour l'anglais.
 set -uo pipefail
 cd "${0:A:h}/.."
 app="$PWD/.build/xcode/Build/Products/Debug/Sillon.app/Contents/MacOS/Sillon"
 out="${1:A}"; shift
+language="${LANGUE:-fr}"
 mkdir -p "$out"
 
 # « ranger » part d'une copie de la discothèque en vrac, « baladeur » d'une carte FAT32 (image disque) montée le temps des captures.
@@ -37,6 +39,7 @@ for name in "$@"; do
     demo=(-demo "$PWD/.build/demo"); [[ "$scenario" == vide || "$scenario" == didacticiel* ]] && demo=()
     [[ "$scenario" == ranger* ]] && { mess_up "$library-vrac/Musique"; demo=(-demo "$PWD/$library-vrac/Musique"); }
     perl -e 'alarm 40; exec @ARGV' "$app" -capture "$out/$file.png" -scenario "$scenario" -style "$style" \
-        -ongletEditeur "$tab" -ongletReglages "$tab" -libraryFolder "$PWD/$library" "${demo[@]}" -ApplePersistenceIgnoreState YES 2>/dev/null | grep Capture || echo "$file : échec" &
+        -ongletEditeur "$tab" -ongletReglages "$tab" -libraryFolder "$PWD/$library" "${demo[@]}" \
+        -AppleLanguages "($language)" -AppleLocale "${${language/en/en_US}/fr/fr_FR}" -ApplePersistenceIgnoreState YES 2>/dev/null | grep Capture || echo "$file : échec" &
 done
 wait

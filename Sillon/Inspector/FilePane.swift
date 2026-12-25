@@ -22,7 +22,7 @@ struct FilePane: View {
                 }
                 HStack {
                     Button("Afficher dans le Finder") { app.reveal(ids) }
-                    Button("Renommer…") { app.sheet = .batch(ids, [.rename(pattern: "{piste} - {artiste} - {titre}")]) }
+                    Button("Renommer…") { app.sheet = .batch(ids, [.rename(pattern: NamePattern.standard)]) }
                 }
                 .controlSize(.small)
                 binaries(tracks)
@@ -34,9 +34,9 @@ struct FilePane: View {
 
     private func nameEditor(_ track: Track) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            FieldLabel("Nom du fichier", isChanged: track.url != track.saved.url)
+            FieldLabel(String(localized: "Nom du fichier"), isChanged: track.url != track.saved.url)
             HStack(spacing: 4) {
-                DraftField(label: "Nom du fichier", value: .same(track.url.deletingPathExtension().lastPathComponent)) { text in
+                DraftField(label: String(localized: "Nom du fichier"), value: .same(track.url.deletingPathExtension().lastPathComponent)) { text in
                     let name = NamePattern.component(text)
                     guard !name.isEmpty else { return }
                     app.library.type([track.id], key: "fileName") { snapshot in
@@ -55,16 +55,17 @@ struct FilePane: View {
     private func details(_ track: Track) -> some View {
         let info = track.info
         return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 7) {
-            line("Format", info.format.rawValue)
-            line("Durée", Formats.time(info.duration))
-            line("Débit", "\(info.bitrate) kbit/s\(info.isVariableBitrate ? " (variable)" : "")")
-            line("Échantillonnage", "\((Double(info.sampleRate) / 1000).formatted()) kHz\(info.bitDepth > 0 ? " · \(info.bitDepth) bits" : "")")
-            line("Canaux", info.channels == 1 ? "Mono" : info.channels == 2 ? "Stéréo" : "\(info.channels)")
-            line("Tags", info.tagKinds)
-            line("Encodeur", info.encoder)
-            line("Taille", Formats.size(track.fileSize))
-            line("Modifié", track.modified.formatted(date: .long, time: .shortened))
-            line("Ajouté", track.added.formatted(date: .long, time: .shortened))
+            line(String(localized: "Format"), info.format.rawValue)
+            line(String(localized: "Durée"), Formats.time(info.duration))
+            let bitrate = String(localized: "\(info.bitrate) kbit/s"), depth = String(localized: "\(info.bitDepth) bits")
+            line(String(localized: "Débit"), info.isVariableBitrate ? "\(bitrate) (variable)" : bitrate)
+            line(String(localized: "Échantillonnage"), "\((Double(info.sampleRate) / 1000).formatted()) kHz" + (info.bitDepth > 0 ? " · \(depth)" : ""))
+            line(String(localized: "Canaux"), info.channels == 1 ? String(localized: "Mono") : info.channels == 2 ? String(localized: "Stéréo") : "\(info.channels)")
+            line(String(localized: "Tags"), info.tagKinds)
+            line(String(localized: "Encodeur"), info.encoder)
+            line(String(localized: "Taille"), Formats.size(track.fileSize))
+            line(String(localized: "Modifié"), track.modified.formatted(date: .long, time: .shortened))
+            line(String(localized: "Ajouté"), track.added.formatted(date: .long, time: .shortened))
         }
         .font(.callout)
     }
@@ -72,11 +73,11 @@ struct FilePane: View {
     private func summary(_ tracks: [Track]) -> some View {
         let formats = Dictionary(grouping: tracks, by: \.info.format).map { "\($0.value.count) \($0.key.rawValue)" }.sorted()
         return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 7) {
-            line("Morceaux", tracks.count.formatted())
-            line("Formats", formats.joined(separator: ", "))
-            line("Durée", Formats.longTime(tracks.reduce(0) { $0 + $1.info.duration }))
-            line("Taille", Formats.size(tracks.reduce(0) { $0 + $1.fileSize }))
-            line("Dossiers", Set(tracks.map { $0.url.deletingLastPathComponent() }).count.formatted())
+            line(String(localized: "Morceaux"), tracks.count.formatted())
+            line(String(localized: "Formats"), formats.joined(separator: ", "))
+            line(String(localized: "Durée"), Formats.longTime(tracks.reduce(0) { $0 + $1.info.duration }))
+            line(String(localized: "Taille"), Formats.size(tracks.reduce(0) { $0 + $1.fileSize }))
+            line(String(localized: "Dossiers"), Set(tracks.map { $0.url.deletingLastPathComponent() }).count.formatted())
         }
         .font(.callout)
     }
@@ -106,7 +107,7 @@ struct FilePane: View {
                         }
                         Spacer()
                         Button("Supprimer \(key)", systemImage: "trash") {
-                            app.library.edit(ids, named: "Supprimer des données") { $0.binaries.removeAll { $0.key == key } }
+                            app.library.edit(ids, named: String(localized: "Supprimer des données")) { $0.binaries.removeAll { $0.key == key } }
                         }
                         .labelStyle(.iconOnly).buttonStyle(.borderless)
                     }

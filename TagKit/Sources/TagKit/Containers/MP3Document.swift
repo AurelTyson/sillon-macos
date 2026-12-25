@@ -24,7 +24,7 @@ struct MP3Document: TagDocument {
         let audio = tagSize..<max(tagSize, end)
         guard let stream = try MPEGAudio(reader, range: audio) else {
             guard id3 != nil else { throw TagError.unsupportedFormat }
-            throw TagError.corrupted("aucune trame audio")
+            throw TagError.corrupted(String(localized: "aucune trame audio"))
         }
         var info = stream.info
         var kinds: [String] = []

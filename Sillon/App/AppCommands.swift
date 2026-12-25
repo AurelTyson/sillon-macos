@@ -1,4 +1,5 @@
 import SwiftUI
+import TagKit
 
 struct AppCommands: Commands {
     @Environment(\.openWindow) private var openWindow
@@ -14,7 +15,7 @@ struct AppCommands: Commands {
             Button("Nouvelle playlist") { app.createPlaylist(with: []) }.keyboardShortcut("n")
             Button("Nouvelle playlist avec la sélection") { app.createPlaylist(with: app.browser.selectedIDs) }
                 .keyboardShortcut("n", modifiers: [.command, .shift]).disabled(!hasSelection)
-            Button("Nouvelle playlist intelligente…") { app.sheet = .smartPlaylist(SmartPlaylist(name: "Playlist intelligente")) }
+            Button("Nouvelle playlist intelligente…") { app.sheet = .smartPlaylist(SmartPlaylist(name: String(localized: "Playlist intelligente"))) }
                 .keyboardShortcut("n", modifiers: [.command, .option])
             Divider()
             Button("Ajouter à la bibliothèque…") { app.chooseFiles() }.keyboardShortcut("o")
@@ -69,11 +70,11 @@ struct AppCommands: Commands {
             Button("Traitement par lot…") { app.showBatch() }.keyboardShortcut("b").disabled(app.browser.targetIDs.isEmpty)
             Button("Compléter depuis Internet…") { app.showCompletion() }
                 .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(app.browser.targetIDs.isEmpty)
-            Button("Renommer les fichiers…") { app.showBatch([.rename(pattern: "{piste} - {artiste} - {titre}")]) }
+            Button("Renommer les fichiers…") { app.showBatch([.rename(pattern: NamePattern.standard)]) }
                 .disabled(app.browser.targetIDs.isEmpty)
             Menu("Note") {
                 ForEach((0...5).reversed(), id: \.self) { stars in
-                    Button(stars == 0 ? "Aucune" : String(repeating: "★", count: stars)) { app.rate(stars) }
+                    Button(stars == 0 ? String(localized: "Aucune") : String(repeating: "★", count: stars)) { app.rate(stars) }
                         .keyboardShortcut(KeyEquivalent(Character(String(stars))), modifiers: [.command, .control])
                 }
             }

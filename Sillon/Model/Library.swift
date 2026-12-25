@@ -78,8 +78,8 @@ final class Library {
             folders = archive.folders
             ignoredPaths = archive.ignoredPaths
         } catch {
-            report = Report(title: "La bibliothèque n’a pas pu être relue", failures: [
-                .init(name: "library.json", reason: "\(error.localizedDescription) Une copie est gardée à côté.")
+            report = Report(title: String(localized: "La bibliothèque n’a pas pu être relue"), failures: [
+                .init(name: "library.json", reason: String(localized: "\(error.localizedDescription) Une copie est gardée à côté."))
             ])
         }
         isLoaded = true
@@ -128,7 +128,7 @@ final class Library {
     }
 
     private func reportArchiveFailure(_ error: any Error) {
-        report = Report(title: "La bibliothèque n’a pas pu être sauvegardée", failures: [
+        report = Report(title: String(localized: "La bibliothèque n’a pas pu être sauvegardée"), failures: [
             .init(name: "library.json", reason: error.localizedDescription)
         ])
     }
@@ -175,7 +175,7 @@ final class Library {
         var seen: Set<String> = []
         let new = urls.filter { known[$0.path] == nil && seen.insert($0.path).inserted }
         if !new.isEmpty {
-            activity = Activity(label: "Lecture des morceaux", done: 0, total: new.count)
+            activity = Activity(label: String(localized: "Lecture des morceaux"), done: 0, total: new.count)
             let results = await TrackFiles.forEach(new, progress: { await self.advance(to: $0) }, { url in
                 (url, Result { try TrackFiles.load(url) })
             })
@@ -195,7 +195,7 @@ final class Library {
                 }
             }
             activity = nil
-            if !failures.isEmpty { report = Report(title: "Certains fichiers n’ont pas pu être lus", failures: failures) }
+            if !failures.isEmpty { report = Report(title: String(localized: "Certains fichiers n’ont pas pu être lus"), failures: failures) }
         }
         structureChanged()
         return urls.compactMap { known[$0.path] }
@@ -209,7 +209,7 @@ final class Library {
         endTyping()
         ignoredPaths.formUnion(tracks(ids).map(\.saved.url.standardizedFileURL.path))
         replaceState(
-            named: "Retirer de la bibliothèque",
+            named: String(localized: "Retirer de la bibliothèque"),
             tracks: tracks.filter { !ids.contains($0.id) },
             playlists: playlists.map { list in
                 var list = list
@@ -256,7 +256,7 @@ final class Library {
             guard let index = positions[item.id], tracks[index].saved.url == item.url, tracks[index].modified == item.modified else { continue }
             switch outcome {
             case .same: continue
-            case .missing: tracks[index].markMissing("Fichier introuvable")
+            case .missing: tracks[index].markMissing(String(localized: "Fichier introuvable"))
             case .unreadable(let reason): tracks[index].markMissing(reason)
             case .changed(let loaded):
                 // Une modification en attente l'emporte sur le changement extérieur.
@@ -286,11 +286,11 @@ final class Library {
             if let url = byName[name.lowercased()], let loaded = try? TrackFiles.load(url) {
                 tracks[index].reload(loaded.snapshot, info: loaded.info, fileSize: loaded.fileSize, modified: loaded.modified)
             } else {
-                lost.append(.init(name: name, reason: "Absent de « \(folder.lastPathComponent) »"))
+                lost.append(.init(name: name, reason: String(localized: "Absent de « \(folder.lastPathComponent) »")))
             }
         }
         structureChanged()
-        if !lost.isEmpty { report = Report(title: "Certains fichiers restent introuvables", failures: lost) }
+        if !lost.isEmpty { report = Report(title: String(localized: "Certains fichiers restent introuvables"), failures: lost) }
     }
 
     // MARK: - Modification des tags
@@ -349,14 +349,14 @@ final class Library {
         guard !old.isEmpty else { return }
         structureChanged()
         undoManager?.registerUndo(withTarget: self) { library in
-            MainActor.assumeIsolated { library.apply(old, named: "Saisie") }
+            MainActor.assumeIsolated { library.apply(old, named: String(localized: "Saisie")) }
         }
-        undoManager?.setActionName("Saisie")
+        undoManager?.setActionName(String(localized: "Saisie"))
     }
 
     func revert(_ ids: some Sequence<UUID>) {
         let saved = tracks(ids).filter(\.isDirty).map { ($0.id, $0.saved) }
-        apply(Dictionary(uniqueKeysWithValues: saved), named: "Revenir à la version enregistrée")
+        apply(Dictionary(uniqueKeysWithValues: saved), named: String(localized: "Revenir à la version enregistrée"))
     }
 
     // MARK: - Enregistrement
@@ -366,7 +366,7 @@ final class Library {
         guard activity == nil else { return }
         let targets = tracks(ids ?? dirtyIDs).filter(\.isDirty)
         guard !targets.isEmpty else { return }
-        activity = Activity(label: "Enregistrement", done: 0, total: targets.count)
+        activity = Activity(label: String(localized: "Enregistrement"), done: 0, total: targets.count)
         let options = writeOptions()
         let results = await TrackFiles.forEach(targets, limit: 4, progress: { await self.advance(to: $0) }, { track in
             (track, Result { try TrackFiles.save(track.edited, over: track.saved, options: options) })
@@ -387,12 +387,12 @@ final class Library {
                 // On a continué à taper pendant l'écriture : on garde cette suite.
                 if current != track.edited { tracks[index].edit(current) }
             case .failure(let error):
-                if case TagError.missingFile = error { tracks[index].markMissing("Fichier introuvable") }
+                if case TagError.missingFile = error { tracks[index].markMissing(String(localized: "Fichier introuvable")) }
                 failures.append(.init(name: track.saved.url.lastPathComponent, reason: error.localizedDescription))
             }
         }
         structureChanged()
-        if !failures.isEmpty { report = Report(title: "Certains morceaux n’ont pas pu être enregistrés", failures: failures) }
+        if !failures.isEmpty { report = Report(title: String(localized: "Certains morceaux n’ont pas pu être enregistrés"), failures: failures) }
     }
 
 }
@@ -413,10 +413,10 @@ extension Library {
     }
 
     @discardableResult
-    func createPlaylist(named name: String = "Nouvelle playlist", with ids: [UUID] = []) -> UUID {
+    func createPlaylist(named name: String = String(localized: "Nouvelle playlist"), with ids: [UUID] = []) -> UUID {
         var list = Playlist(name: freeName(name, among: playlists.map(\.name)))
         list.insert(ids)
-        setPlaylists(playlists + [list], named: "Créer une playlist")
+        setPlaylists(playlists + [list], named: String(localized: "Créer une playlist"))
         return list.id
     }
 
@@ -430,7 +430,7 @@ extension Library {
     }
 
     func deletePlaylist(_ id: UUID) {
-        setPlaylists(playlists.filter { $0.id != id }, named: "Supprimer la playlist")
+        setPlaylists(playlists.filter { $0.id != id }, named: String(localized: "Supprimer la playlist"))
     }
 
     func movePlaylists(from source: IndexSet, to destination: Int) {
@@ -439,13 +439,13 @@ extension Library {
         let target = destination - source.count { $0 < destination }
         for index in source.reversed() { new.remove(at: index) }
         new.insert(contentsOf: moved, at: target)
-        setPlaylists(new, named: "Ordonner les playlists")
+        setPlaylists(new, named: String(localized: "Ordonner les playlists"))
     }
 
     /// Ajoute des fichiers à une playlist, en les faisant entrer dans la bibliothèque si besoin.
     func addFiles(_ urls: [URL], toPlaylist id: UUID, at index: Int? = nil) async {
         let ids = await add(urls)
-        updatePlaylist(id, named: "Ajouter à la playlist") { $0.insert(ids, at: index) }
+        updatePlaylist(id, named: String(localized: "Ajouter à la playlist")) { $0.insert(ids, at: index) }
     }
 
     @discardableResult
@@ -458,13 +458,13 @@ extension Library {
             let id = createPlaylist(named: list.name, with: ids)
             let absent = files.filter { !present.contains($0) }
             if !absent.isEmpty {
-                report = Report(title: "Des morceaux de « \(list.name) » manquent", failures: absent.map {
-                    .init(name: $0.lastPathComponent, reason: $0.isFileURL ? $0.path(percentEncoded: false) : "Adresse en ligne")
+                report = Report(title: String(localized: "Des morceaux de « \(list.name) » manquent"), failures: absent.map {
+                    .init(name: $0.lastPathComponent, reason: $0.isFileURL ? $0.path(percentEncoded: false) : String(localized: "Adresse en ligne"))
                 })
             }
             return id
         } catch {
-            report = Report(title: "La playlist n’a pas pu être lue", failures: [
+            report = Report(title: String(localized: "La playlist n’a pas pu être lue"), failures: [
                 .init(name: url.lastPathComponent, reason: error.localizedDescription)
             ])
             return nil

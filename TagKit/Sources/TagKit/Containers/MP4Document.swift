@@ -21,11 +21,11 @@ struct MP4Document: TagDocument {
             let header = try reader.read(at: offset, count: 16)
             var size = header.be32(0)
             if size == 1, header.count == 16 { size = header.be64(8) } else if size == 0 { size = reader.size - offset }
-            guard size >= 8, size <= reader.size - offset else { throw TagError.corrupted("atome MP4 tronqué") }
+            guard size >= 8, size <= reader.size - offset else { throw TagError.corrupted(String(localized: "atome MP4 tronqué")) }
             entries.append(Entry(type: header.latin1(4..<8), range: offset..<offset + size))
             offset += size
         }
-        guard let moovEntry = entries.first(where: { $0.type == "moov" }) else { throw TagError.corrupted("atome moov absent") }
+        guard let moovEntry = entries.first(where: { $0.type == "moov" }) else { throw TagError.corrupted(String(localized: "atome moov absent")) }
         self.entries = entries
         moovRange = moovEntry.range
         let bytes = try reader.readExactly(at: moovRange.lowerBound, count: moovRange.count)
@@ -309,7 +309,7 @@ struct MP4Document: TagDocument {
                         let position = body + 8 + index * 4
                         let old = bytes.be32(position)
                         guard old >= threshold else { continue }
-                        guard old + shift <= 0xFFFF_FFFF else { throw TagError.tooLarge("4 Go") }
+                        guard old + shift <= 0xFFFF_FFFF else { throw TagError.tooLarge(String(localized: "4 Go")) }
                         bytes.putBE32(old + shift, at: position)
                     }
                 case "co64":

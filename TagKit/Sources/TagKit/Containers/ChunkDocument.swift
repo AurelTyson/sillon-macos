@@ -53,14 +53,14 @@ struct ChunkDocument: TagDocument {
                 }
             case "fmt ":
                 let body = try reader.read(at: chunk.body.lowerBound, count: 16)
-                guard body.count == 16 else { throw TagError.corrupted("bloc fmt") }
+                guard body.count == 16 else { throw TagError.corrupted(String(localized: "bloc fmt")) }
                 info.channels = body.le16(2)
                 info.sampleRate = body.le32(4)
                 info.bitrate = body.le32(8) * 8 / 1000
                 info.bitDepth = body.le16(14)
             case "COMM":
                 let body = try reader.read(at: chunk.body.lowerBound, count: 18)
-                guard body.count == 18 else { throw TagError.corrupted("bloc COMM") }
+                guard body.count == 18 else { throw TagError.corrupted(String(localized: "bloc COMM")) }
                 info.channels = body.be16(0)
                 info.bitDepth = body.be16(6)
                 info.sampleRate = Self.extended(body)
@@ -164,7 +164,7 @@ struct ChunkDocument: TagDocument {
             let bytes = try tag.serialized(fitting: 0, padding: 0)
             if !bytes.isEmpty { add(.bytes(chunk(kind == .wav ? "id3 " : "ID3 ", bytes))) }
         }
-        guard length < 0xFFFF_FFFF else { throw TagError.tooLarge("4 Go") }
+        guard length < 0xFFFF_FFFF else { throw TagError.tooLarge(String(localized: "4 Go")) }
 
         var head = Bytes(form[0..<4])
         if kind == .wav { head.appendLE32(length) } else { head.appendBE32(length) }

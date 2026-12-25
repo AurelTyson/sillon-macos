@@ -64,7 +64,7 @@ final class DeviceSync {
             plan = nil
             problem = error.localizedDescription
             if (error as? CocoaError)?.code == .fileReadNoPermission {
-                problem? += "\nTu peux l’autoriser dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers."
+                problem? += String(localized: "\nTu peux l’autoriser dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers.")
             }
         }
     }
@@ -112,7 +112,7 @@ final class DeviceSync {
             refreshVolumes()
             return true
         } catch {
-            problem = "Le support n’a pas pu être éjecté : \(error.localizedDescription)"
+            problem = String(localized: "Le support n’a pas pu être éjecté : \(error.localizedDescription)")
             return false
         }
     }

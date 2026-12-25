@@ -181,7 +181,7 @@ final class Browser {
             return Dictionary(grouping: rows.filter { !$0.album.isEmpty }, by: \.albumKey).map { key, rows in
                 let rows = rows.sorted { $0.albumOrder < $1.albumOrder }
                 let year = rows.map(\.year).max() ?? 0
-                let artist = key.artist.isEmpty ? "Artiste inconnu" : key.artist
+                let artist = key.artist.isEmpty ? String(localized: "Artiste inconnu") : key.artist
                 return Group(
                     id: .album(key), title: key.title, subtitle: year > 0 ? "\(artist) · \(String(year))" : artist,
                     trackIDs: rows.map(\.id), covers: Array(rows.filter { $0.cover != nil }.prefix(1))
@@ -207,7 +207,7 @@ final class Browser {
             let count = Formats.tracks(rows.count)
             return Group(
                 id: section(name), title: name,
-                subtitle: albums > 0 ? "\(albums) \(albums > 1 ? "albums" : "album") · \(count)" : count,
+                subtitle: albums > 0 ? String(localized: "\(albums) albums") + " · " + count : count,
                 trackIDs: rows.map(\.id), covers: Array(covers.prefix(4))
             )
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }

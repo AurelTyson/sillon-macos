@@ -178,13 +178,13 @@ nonisolated enum MissingInfo: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .title: "Titre"
-        case .artist: "Artiste"
-        case .album: "Album"
-        case .trackNumber: "Piste"
-        case .genre: "Genre"
-        case .year: "Année"
-        case .cover: "Pochette"
+        case .title: String(localized: "Titre")
+        case .artist: String(localized: "Artiste")
+        case .album: String(localized: "Album")
+        case .trackNumber: String(localized: "Piste")
+        case .genre: String(localized: "Genre")
+        case .year: String(localized: "Année")
+        case .cover: String(localized: "Pochette")
         }
     }
 

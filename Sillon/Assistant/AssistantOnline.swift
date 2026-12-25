@@ -11,7 +11,7 @@ nonisolated struct OnlineRequest: Decodable, Sendable {
     func run(in catalog: AlbumCatalog) async throws -> OnlineResult {
         if let releaseID {
             // L'identifiant devient un bout d'adresse : rien d'autre qu'un UUID n'y a sa place.
-            guard UUID(uuidString: releaseID) != nil else { throw AssistantError("« \(releaseID) » n'est pas un identifiant rendu par find_album_online.") }
+            guard UUID(uuidString: releaseID) != nil else { throw AssistantError(String(localized: "« \(releaseID) » n'est pas un identifiant rendu par find_album_online.")) }
             return OnlineResult(albums: [], release: .init(try await catalog.release(releaseID.lowercased())))
         }
         let albums = try await catalog.search(artist: artist ?? "", album: album ?? "", trackCount: trackCount ?? 0)

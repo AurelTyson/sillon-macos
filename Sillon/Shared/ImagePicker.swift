@@ -10,9 +10,9 @@ enum ImagePicker {
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         do {
             if let artwork = ArtworkLoader.importImage(try Data(contentsOf: url), kind: kind) { return artwork }
-            warn("« \(url.lastPathComponent) » n’a pas pu être lue", "Ce fichier est abîmé, ou son format n’est pas pris en charge.")
+            warn(String(localized: "« \(url.lastPathComponent) » n’a pas pu être lue"), String(localized: "Ce fichier est abîmé, ou son format n’est pas pris en charge."))
         } catch {
-            warn("« \(url.lastPathComponent) » n’a pas pu être lue", error.localizedDescription)
+            warn(String(localized: "« \(url.lastPathComponent) » n’a pas pu être lue"), error.localizedDescription)
         }
         return nil
     }

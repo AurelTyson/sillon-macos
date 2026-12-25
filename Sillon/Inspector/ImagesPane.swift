@@ -65,14 +65,14 @@ struct ArtworkActions {
     }
 
     private func setCover(_ artwork: Artwork) {
-        app.library.edit(ids, named: "Changer la pochette") { tags in
+        app.library.edit(ids, named: String(localized: "Changer la pochette")) { tags in
             tags.artworks.removeAll { $0.kind == .frontCover || $0.kind == .other }
             tags.artworks.insert(artwork, at: 0)
         }
     }
 
     func choose() {
-        guard let artwork = ImagePicker.choose(message: "Choisis la pochette pour \(Formats.tracks(ids.count)).") else { return }
+        guard let artwork = ImagePicker.choose(message: String(localized: "Choisis la pochette pour \(Formats.tracks(ids.count)).")) else { return }
         setCover(artwork)
     }
 
@@ -83,17 +83,17 @@ struct ArtworkActions {
 
     func add(kind: Artwork.Kind) {
         guard let artwork = ImagePicker.choose(kind: kind) else { return }
-        app.library.edit(ids, named: "Ajouter une image") { $0.artworks.append(artwork) }
+        app.library.edit(ids, named: String(localized: "Ajouter une image")) { $0.artworks.append(artwork) }
     }
 
     func removeAll() {
-        app.library.edit(ids, named: "Retirer les images") { $0.artworks = [] }
+        app.library.edit(ids, named: String(localized: "Retirer les images")) { $0.artworks = [] }
     }
 
     func export(_ artwork: Artwork, of track: Track) {
         guard let data = TagFile.artworkData(artwork, in: track.saved.url) else {
-            app.library.report = .init(title: "L’image n’a pas pu être lue", failures: [
-                .init(name: track.saved.url.lastPathComponent, reason: "Le fichier a disparu ou a changé.")
+            app.library.report = .init(title: String(localized: "L’image n’a pas pu être lue"), failures: [
+                .init(name: track.saved.url.lastPathComponent, reason: String(localized: "Le fichier a disparu ou a changé."))
             ])
             return
         }
@@ -103,7 +103,7 @@ struct ArtworkActions {
         do {
             try data.write(to: url)
         } catch {
-            app.library.report = .init(title: "L’image n’a pas pu être enregistrée", failures: [
+            app.library.report = .init(title: String(localized: "L’image n’a pas pu être enregistrée"), failures: [
                 .init(name: url.lastPathComponent, reason: error.localizedDescription)
             ])
         }
@@ -174,12 +174,12 @@ private struct ArtworkRow: View {
                 ArtworkView(artwork: artwork, url: track.saved.url, side: 52, radius: 6)
                 VStack(alignment: .leading, spacing: 5) {
                     Picker("Rôle", selection: Binding(get: { artwork.kind }, set: { kind in
-                        app.library.edit([track.id], named: "Rôle de l’image") { $0.artworks[index].kind = kind }
+                        app.library.edit([track.id], named: String(localized: "Rôle de l’image")) { $0.artworks[index].kind = kind }
                     })) {
                         ForEach(Artwork.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
                     .labelsHidden()
-                    DraftField(label: "Description", value: .same(artwork.caption)) { text in
+                    DraftField(label: String(localized: "Description"), value: .same(artwork.caption)) { text in
                         app.library.type([track.id], key: "image-\(index)") { $0.tags.artworks[index].caption = text }
                     }
                     Text("\(artwork.width) × \(artwork.height) · \(artwork.fileExtension.uppercased()) · \(Formats.size(artwork.byteCount))")
@@ -190,7 +190,7 @@ private struct ArtworkRow: View {
                         ArtworkActions(app: app, ids: [track.id]).export(artwork, of: track)
                     }
                     Button("Retirer l’image", systemImage: "trash") {
-                        app.library.edit([track.id], named: "Retirer l’image") { $0.artworks.remove(at: index) }
+                        app.library.edit([track.id], named: String(localized: "Retirer l’image")) { $0.artworks.remove(at: index) }
                     }
                 }
                 .labelStyle(.iconOnly).buttonStyle(.borderless)

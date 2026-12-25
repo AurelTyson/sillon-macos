@@ -4,16 +4,14 @@ import TagKit
 /// Les morceaux d'exemple du didacticiel. On les modifie avec le vrai moteur, mais aucun fichier n'existe derrière.
 struct TutorialTrial {
     /// Étapes proposées sur la page du traitement par lot, dans l'ordre où elles s'enchaînent.
-    enum Step: String, CaseIterable, Identifiable {
-        case readName = "Lire le nom du fichier"
-        case clean = "Nettoyer"
-        case letterCase = "Changer la casse"
+    enum Step: CaseIterable, Identifiable {
+        case readName, clean, letterCase
 
         var id: Self { self }
 
         var operation: BatchOperation {
             switch self {
-            case .readName: return .readFileName(pattern: "{piste} - {artiste} - {titre}")
+            case .readName: return .readFileName(pattern: NamePattern.standard)
             case .clean:
                 var options = CleanupOptions()
                 options.replacesUnderscores = true

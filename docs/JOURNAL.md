@@ -24,7 +24,7 @@
 
 **Les « ._ » sur les cartes.** Sur un disque FAT, macOS pose un fichier « ._Nom » à côté de chaque fichier et de chaque dossier, et bien des baladeurs les prennent pour des morceaux illisibles. `FileManager` ne les montre pas : il a fallu lire le dossier avec `readdir` pour les voir, puis les retirer. `scripts/test-device.sh` le vérifie sur une image FAT32.
 
-**Pas de conversion audio.** Convertir un FLAC en MP3 demande un encodeur que macOS n'a pas. L'app prévient et propose de ne copier que les MP3.
+**Pas de conversion audio.** Convertir un FLAC en MP3 demande un encodeur que macOS n'a pas. L'app prévient et propose de ne copier que les MP3. (La 1.3.0 convertit en AAC, voir plus bas.)
 
 **Version 1.1.0, le même jour.** La 1.0.0 téléchargée depuis GitHub a trouvé et installé la 1.1.0 toute seule : la chaîne de mise à jour marche pour de vrai.
 
@@ -40,7 +40,16 @@ Le prix est le poids du SDK et de ses dépendances : le téléchargement passe d
 
 Il ne renomme pas : l'app prendrait le fichier pour un nouveau morceau et les playlists le perdraient. Il ne crée pas non plus de playlist dans la barre latérale, seulement un fichier M3U8.
 
+**Compléter depuis Internet (1.3.0).** MusicBrainz est libre, sans compte ni clé, et ses pochettes viennent de Cover Art Archive. L'utilisateur choisit l'édition : deux éditions d'un même album n'ont pas les mêmes pistes, et se tromper en silence serait pire que demander. Par défaut, seul ce qui manque est rempli. Sillon attend une seconde entre deux demandes, comme le service le veut, et n'envoie que l'artiste et l'album.
+
+**Conversion en AAC (1.3.0).** macOS sait fabriquer de l'AAC, pas du MP3. Seuls les formats sans perte sont convertis : passer un MP3 en AAC l'abîmerait une seconde fois. Le carnet retient le débit choisi, pour savoir quoi refaire quand il change. Quatre morceaux se préparent d'avance pendant que la carte écrit.
+
+**Statistiques (1.3.0).** Une barre ouvre les morceaux qu'elle compte : le chiffre mène à ce qu'il faut corriger. La qualité vient du format et du débit, l'app ne prétend pas deviner un faux FLAC.
+
+**Anglais (1.3.0).** Le français reste la langue du code, et les textes français servent de clés : on lit l'interface dans le code. Un seul catalogue, dans l'app : le moteur y cherche ses textes par `Bundle.main`, et reste en français quand il n'y en a pas, comme dans `tagtool`. Un Mac réglé dans une troisième langue affiche l'anglais (`DEVELOPMENT_LANGUAGE`). Les jetons des modèles de noms existent dans les deux langues et se lisent dans les deux, pour qu'un modèle gardé survive à un changement de langue. Des tests refusent un texte sans traduction et comparent les deux guides bloc par bloc.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
+- Reconnaître un morceau au son avec ShazamKit : il faut d'abord activer le service sur l'identifiant de l'app, dans le portail développeur d'Apple.
 

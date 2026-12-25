@@ -13,14 +13,14 @@ public enum TagError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .unsupportedFormat: "Ce format de fichier n’est pas pris en charge."
-        case .corrupted(let detail): "Le fichier est abîmé ou incomplet (\(detail))."
-        case .missingFile: "Le fichier est introuvable."
-        case .readOnly: "Le fichier est en lecture seule."
-        case .fragmentedMP4: "Ce MP4 est fragmenté : ses métadonnées ne peuvent pas être modifiées sans risque."
-        case .artworkUnavailable: "L’image de la pochette n’est plus disponible."
-        case .tooLarge(let detail): "Trop volumineux pour ce format (\(detail))."
-        case .io(let detail): "Erreur de lecture ou d’écriture : \(detail)."
+        case .unsupportedFormat: String(localized: "Ce format de fichier n’est pas pris en charge.")
+        case .corrupted(let detail): String(localized: "Le fichier est abîmé ou incomplet (\(detail)).")
+        case .missingFile: String(localized: "Le fichier est introuvable.")
+        case .readOnly: String(localized: "Le fichier est en lecture seule.")
+        case .fragmentedMP4: String(localized: "Ce MP4 est fragmenté : ses métadonnées ne peuvent pas être modifiées sans risque.")
+        case .artworkUnavailable: String(localized: "L’image de la pochette n’est plus disponible.")
+        case .tooLarge(let detail): String(localized: "Trop volumineux pour ce format (\(detail)).")
+        case .io(let detail): String(localized: "Erreur de lecture ou d’écriture : \(detail).")
         }
     }
 
@@ -75,7 +75,7 @@ final class FileReader {
     /// Lit exactement `count` octets ou échoue.
     func readExactly(at offset: Int, count: Int) throws -> Bytes {
         let bytes = try read(at: offset, count: count)
-        guard bytes.count == count else { throw TagError.corrupted("fin de fichier inattendue") }
+        guard bytes.count == count else { throw TagError.corrupted(String(localized: "fin de fichier inattendue")) }
         return bytes
     }
 }
@@ -175,7 +175,7 @@ enum FileRewriter {
                         pread(input, $0.baseAddress!, wanted, off_t(range.lowerBound + done))
                     }
                     guard received >= 0 else { throw TagError.lastPOSIX }
-                    guard received > 0 else { throw TagError.corrupted("fin de fichier inattendue") }
+                    guard received > 0 else { throw TagError.corrupted(String(localized: "fin de fichier inattendue")) }
                     try write(buffer[0..<received], to: output, at: position + done)
                     done += received
                 }

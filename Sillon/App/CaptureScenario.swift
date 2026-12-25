@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 enum CaptureScenario {
     private static var defaults: UserDefaults { .standard }
 
-    private static let settingsTitle = "Réglages", guideTitle = "Guide de Sillon"
+    private static let settingsTitle = Bundle.main.preferredLocalizations.first == "en" ? "Settings" : "Réglages", guideTitle = String(localized: "Guide de Sillon")
 
     static var isRequested: Bool { defaults.string(forKey: "capture") != nil }
 
@@ -123,7 +123,7 @@ enum CaptureScenario {
         case "lot", "lot-aide":
             browser.section = .incomplete
             app.showBatch([
-                .readFileName(pattern: "{piste} - {artiste} - {titre}"),
+                .readFileName(pattern: NamePattern.standard),
                 .cleanup(CleanupOptions()),
                 .changeCase(fields: [.title, .artist], .title),
             ])

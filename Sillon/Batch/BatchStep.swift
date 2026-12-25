@@ -23,8 +23,8 @@ extension BatchOperation {
         ],
         [
             .number(start: 1, digits: 1, setsTotal: true, restartsPerAlbum: false),
-            .readFileName(pattern: "{piste} - {artiste} - {titre}"),
-            .rename(pattern: "{piste} - {artiste} - {titre}"),
+            .readFileName(pattern: NamePattern.standard),
+            .rename(pattern: NamePattern.standard),
         ],
         [
             .resizeArtwork(side: 800, quality: 0.85),
@@ -34,19 +34,19 @@ extension BatchOperation {
 
     var label: String {
         switch self {
-        case .set: "Remplir un champ"
-        case .clear: "Vider des champs"
-        case .replace: "Rechercher et remplacer"
-        case .changeCase: "Changer la casse"
-        case .cleanup: "Nettoyer"
-        case .number: "Numéroter les pistes"
-        case .copy: "Copier un champ"
-        case .swap: "Échanger deux champs"
-        case .readFileName: "Lire le nom du fichier"
-        case .rename: "Renommer les fichiers"
-        case .setArtwork: "Mettre une pochette"
-        case .resizeArtwork: "Réduire les pochettes"
-        case .removeArtwork: "Retirer les images"
+        case .set: String(localized: "Remplir un champ")
+        case .clear: String(localized: "Vider des champs")
+        case .replace: String(localized: "Rechercher et remplacer")
+        case .changeCase: String(localized: "Changer la casse")
+        case .cleanup: String(localized: "Nettoyer")
+        case .number: String(localized: "Numéroter les pistes")
+        case .copy: String(localized: "Copier un champ")
+        case .swap: String(localized: "Échanger deux champs")
+        case .readFileName: String(localized: "Lire le nom du fichier")
+        case .rename: String(localized: "Renommer les fichiers")
+        case .setArtwork: String(localized: "Mettre une pochette")
+        case .resizeArtwork: String(localized: "Réduire les pochettes")
+        case .removeArtwork: String(localized: "Retirer les images")
         }
     }
 
@@ -87,14 +87,14 @@ nonisolated struct BatchChange: Identifiable, Sendable {
             before.tags[field] == after.tags[field] ? nil : Line(label: field.label, before: before.tags[field], after: after.tags[field])
         }
         if before.tags.extras != after.tags.extras {
-            lines.append(.init(label: "Autres champs", before: "\(before.tags.extras.count)", after: "\(after.tags.extras.count)"))
+            lines.append(.init(label: String(localized: "Autres champs"), before: "\(before.tags.extras.count)", after: "\(after.tags.extras.count)"))
         }
         if before.tags.artworks != after.tags.artworks {
-            lines.append(.init(label: "Images", before: describe(before.tags.artworks), after: describe(after.tags.artworks)))
+            lines.append(.init(label: String(localized: "Images"), before: describe(before.tags.artworks), after: describe(after.tags.artworks)))
         }
         if before.url != after.url {
             let folder = before.url.deletingLastPathComponent()
-            lines.append(.init(label: "Fichier", before: before.url.lastPathComponent, after: M3U.relativePath(of: after.url, from: folder)))
+            lines.append(.init(label: String(localized: "Fichier"), before: before.url.lastPathComponent, after: M3U.relativePath(of: after.url, from: folder)))
         }
         return lines
     }

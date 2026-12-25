@@ -107,7 +107,7 @@ struct DeviceView: View {
 
     private var settings: some View {
         Form {
-            Section("Support") {
+            Section("Destination") {
                 destinationPicker
                 TextField("Dossier", text: $folderName, prompt: Text("À la racine"))
             }
@@ -179,7 +179,7 @@ struct DeviceView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Copier ici"
+        panel.prompt = String(localized: "Copier ici")
         if panel.runModal() == .OK, let url = panel.url { device.destination = url }
     }
 
@@ -218,8 +218,9 @@ struct DeviceView: View {
     }
 
     private var label: String {
-        guard let plan = device.plan, !plan.copies.isEmpty else { return device.plan.map { $0.isEmpty ? "Mettre à jour les playlists" : "Mettre à jour" } ?? "Copier" }
-        return "Copier \(Formats.tracks(plan.copies.count))"
+        guard let plan = device.plan else { return String(localized: "Copier") }
+        if plan.isEmpty { return String(localized: "Mettre à jour les playlists") }
+        return plan.copies.isEmpty ? String(localized: "Mettre à jour") : String(localized: "Copier \(Formats.tracks(plan.copies.count))")
     }
 
     private var canStart: Bool {
@@ -302,9 +303,9 @@ private struct PlanView: View {
 
     private var summary: String {
         var parts: [String] = []
-        if !plan.copies.isEmpty { parts.append("\(plan.copies.count.formatted()) à copier (\(Formats.size(plan.bytes)))") }
-        if !plan.removals.isEmpty { parts.append("\(plan.removals.count.formatted()) à retirer") }
-        if plan.upToDate > 0 { parts.append("\(plan.upToDate.formatted()) déjà à jour") }
+        if !plan.copies.isEmpty { parts.append(String(localized: "\(plan.copies.count.formatted()) à copier (\(Formats.size(plan.bytes)))")) }
+        if !plan.removals.isEmpty { parts.append(String(localized: "\(plan.removals.count.formatted()) à retirer")) }
+        if plan.upToDate > 0 { parts.append(String(localized: "\(plan.upToDate.formatted()) déjà à jour")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -355,9 +356,9 @@ private struct OutcomeView: View {
     }
 
     private var summary: String {
-        var parts = ["\(Formats.tracks(outcome.copied)) \(outcome.copied > 1 ? "copiés" : "copié")"]
-        if outcome.removed > 0 { parts.append("\(outcome.removed) \(outcome.removed > 1 ? "retirés" : "retiré")") }
-        if outcome.playlists > 0 { parts.append("\(outcome.playlists) playlist\(outcome.playlists > 1 ? "s" : "")") }
+        var parts = [String(localized: "\(outcome.copied) morceaux copiés")]
+        if outcome.removed > 0 { parts.append(String(localized: "\(outcome.removed) retirés")) }
+        if outcome.playlists > 0 { parts.append(String(localized: "\(outcome.playlists) playlists")) }
         return parts.joined(separator: " · ")
     }
 }

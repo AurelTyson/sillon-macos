@@ -13,13 +13,13 @@ nonisolated enum Formats {
     /// « 1 h 12 min », pour la durée d'un ensemble.
     static func longTime(_ seconds: Double) -> String {
         let minutes = Int((seconds / 60).rounded())
-        if minutes < 60 { return "\(minutes) min" }
-        return "\(minutes / 60) h \(minutes % 60) min"
+        if minutes < 60 { return String(localized: "\(minutes) min") }
+        return String(localized: "\(minutes / 60) h \(minutes % 60) min")
     }
 
     static func size(_ bytes: Int) -> String { bytes.formatted(.byteCount(style: .file)) }
 
-    static func tracks(_ count: Int) -> String { "\(count.formatted()) \(count > 1 ? "morceaux" : "morceau")" }
+    static func tracks(_ count: Int) -> String { String(localized: "\(count) morceaux") }
 
     static func summary(_ rows: [TrackRow]) -> String {
         let duration = rows.reduce(0) { $0 + $1.duration }

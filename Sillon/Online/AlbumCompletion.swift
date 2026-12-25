@@ -208,7 +208,7 @@ final class AlbumCompletion {
         let album = common(rows.map(\.album))
         if artist.isEmpty {
             // « 01 - Paul Verneuil - La Gare.mp3 », si tous les fichiers donnent le même nom.
-            let pattern = NamePattern("{piste} - {artiste} - {titre}")
+            let pattern = NamePattern(NamePattern.standard)
             let names = Set(tracks.map { pattern.match($0.saved.url.deletingPathExtension().lastPathComponent)?[.artist] ?? "" })
             if names.count == 1 { artist = names.first ?? "" }
         }

@@ -30,7 +30,7 @@ struct FLACDocument: TagDocument {
 
         comments = try blocks.first { $0.type == Self.comment }.map { try VorbisComment($0.body) } ?? VorbisComment()
         guard let stream = blocks.first(where: { $0.type == 0 })?.body, stream.count >= 34 else {
-            throw TagError.corrupted("bloc STREAMINFO absent")
+            throw TagError.corrupted(String(localized: "bloc STREAMINFO absent"))
         }
         var info = AudioInfo(format: .flac)
         info.sampleRate = stream.be24(10) >> 4
@@ -81,7 +81,7 @@ struct FLACDocument: TagDocument {
         } else {
             kept.insert(Block(type: Self.comment, body: body), at: min(1, kept.count))
         }
-        guard kept.allSatisfy({ $0.body.count < 1 << 24 }) else { throw TagError.tooLarge("16 Mo au plus par image") }
+        guard kept.allSatisfy({ $0.body.count < 1 << 24 }) else { throw TagError.tooLarge(String(localized: "16 Mo au plus par image")) }
 
         // Même place si possible, pour ne pas déplacer l'audio.
         let available = audio.lowerBound - start - 4

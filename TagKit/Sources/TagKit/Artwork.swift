@@ -15,27 +15,27 @@ public struct Artwork: Identifiable, Hashable, Codable, Sendable {
 
         public var label: String {
             switch self {
-            case .other: "Autre"
-            case .fileIcon: "Icône 32 × 32"
-            case .otherIcon: "Autre icône"
-            case .frontCover: "Pochette"
-            case .backCover: "Dos"
-            case .leaflet: "Livret"
-            case .media: "Disque"
-            case .leadArtist: "Artiste principal"
-            case .artist: "Artiste"
-            case .conductor: "Chef d’orchestre"
-            case .band: "Groupe"
-            case .composer: "Compositeur"
-            case .lyricist: "Parolier"
-            case .recordingLocation: "Lieu d’enregistrement"
-            case .duringRecording: "Pendant l’enregistrement"
-            case .duringPerformance: "Pendant le concert"
-            case .screenCapture: "Capture vidéo"
-            case .brightFish: "Poisson coloré"
-            case .illustration: "Illustration"
-            case .bandLogo: "Logo du groupe"
-            case .publisherLogo: "Logo du label"
+            case .other: String(localized: "Autre")
+            case .fileIcon: String(localized: "Icône 32 × 32")
+            case .otherIcon: String(localized: "Autre icône")
+            case .frontCover: String(localized: "Pochette")
+            case .backCover: String(localized: "Dos")
+            case .leaflet: String(localized: "Livret")
+            case .media: String(localized: "Disque")
+            case .leadArtist: String(localized: "Artiste principal")
+            case .artist: String(localized: "Artiste")
+            case .conductor: String(localized: "Chef d’orchestre")
+            case .band: String(localized: "Groupe")
+            case .composer: String(localized: "Compositeur")
+            case .lyricist: String(localized: "Parolier")
+            case .recordingLocation: String(localized: "Lieu d’enregistrement")
+            case .duringRecording: String(localized: "Pendant l’enregistrement")
+            case .duringPerformance: String(localized: "Pendant le concert")
+            case .screenCapture: String(localized: "Capture vidéo")
+            case .brightFish: String(localized: "Poisson coloré")
+            case .illustration: String(localized: "Illustration")
+            case .bandLogo: String(localized: "Logo du groupe")
+            case .publisherLogo: String(localized: "Logo du label")
             }
         }
     }

@@ -9,16 +9,16 @@ struct StepEditor: View {
         VStack(alignment: .leading, spacing: 8) {
             switch operation {
             case .set(let field, let value):
-                FieldPicker("Champ", field: bind(field) { .set(field: $0, value: value) })
-                PatternField(text: bind(value) { .set(field: field, value: $0) }, prompt: "Texte ou {jetons}", offersFileName: true)
+                FieldPicker(String(localized: "Champ"), field: bind(field) { .set(field: $0, value: value) })
+                PatternField(text: bind(value) { .set(field: field, value: $0) }, prompt: String(localized: "Texte ou {jetons}"), offersFileName: true)
 
             case .clear(let fields):
-                FieldsMenu(fields: bind(fields) { .clear(fields: $0) }, emptyLabel: "Choisir les champs")
+                FieldsMenu(fields: bind(fields) { .clear(fields: $0) }, emptyLabel: String(localized: "Choisir les champs"))
 
             case .replace(let fields, let find, let replacement, let isRegex, let matchesCase):
                 FieldsMenu(fields: bind(fields) {
                     .replace(fields: $0, find: find, with: replacement, isRegex: isRegex, matchesCase: matchesCase)
-                }, emptyLabel: "Tous les champs texte")
+                }, emptyLabel: String(localized: "Tous les champs texte"))
                 TextField("Rechercher", text: bind(find) {
                     .replace(fields: fields, find: $0, with: replacement, isRegex: isRegex, matchesCase: matchesCase)
                 })
@@ -38,7 +38,7 @@ struct StepEditor: View {
                 }
 
             case .changeCase(let fields, let letterCase):
-                FieldsMenu(fields: bind(fields) { .changeCase(fields: $0, letterCase) }, emptyLabel: "Tous les champs texte")
+                FieldsMenu(fields: bind(fields) { .changeCase(fields: $0, letterCase) }, emptyLabel: String(localized: "Tous les champs texte"))
                 Picker("Casse", selection: bind(letterCase) { .changeCase(fields: fields, $0) }) {
                     ForEach(LetterCase.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
@@ -68,19 +68,19 @@ struct StepEditor: View {
                 Note("Dans l’ordre où les morceaux sont affichés.")
 
             case .copy(let source, let target):
-                FieldPicker("De", field: bind(source) { .copy(from: $0, to: target) })
-                FieldPicker("Vers", field: bind(target) { .copy(from: source, to: $0) })
+                FieldPicker(String(localized: "De"), field: bind(source) { .copy(from: $0, to: target) })
+                FieldPicker(String(localized: "Vers"), field: bind(target) { .copy(from: source, to: $0) })
 
             case .swap(let first, let second):
-                FieldPicker("Entre", field: bind(first) { .swap($0, second) })
-                FieldPicker("Et", field: bind(second) { .swap(first, $0) })
+                FieldPicker(String(localized: "Entre"), field: bind(first) { .swap($0, second) })
+                FieldPicker(String(localized: "Et"), field: bind(second) { .swap(first, $0) })
 
             case .readFileName(let pattern):
-                PatternField(text: bind(pattern) { .readFileName(pattern: $0) }, prompt: "Modèle du nom", offersSkip: true)
+                PatternField(text: bind(pattern) { .readFileName(pattern: $0) }, prompt: String(localized: "Modèle du nom"), offersSkip: true)
                 Note("Un « / » dans le modèle lit aussi les dossiers : {artiste}/{album}/{piste} - {titre}")
 
             case .rename(let pattern):
-                PatternField(text: bind(pattern) { .rename(pattern: $0) }, prompt: "Modèle du nom", offersFileName: true)
+                PatternField(text: bind(pattern) { .rename(pattern: $0) }, prompt: String(localized: "Modèle du nom"), offersFileName: true)
                 Note("Un « / » range dans des sous-dossiers, à partir du dossier actuel. {piste:2} donne 01, 02…")
 
             case .setArtwork(let artwork):

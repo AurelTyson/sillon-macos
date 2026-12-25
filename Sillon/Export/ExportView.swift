@@ -115,7 +115,7 @@ struct ExportView: View {
             panel.canChooseDirectories = true
             panel.canChooseFiles = false
             panel.canCreateDirectories = true
-            panel.prompt = "Exporter ici"
+            panel.prompt = String(localized: "Exporter ici")
             panel.directoryURL = suggestedFolder
             guard panel.runModal() == .OK, let folder = panel.url, confirmsReplacing(in: folder) else { return }
             Task { await export(to: folder) }
@@ -167,10 +167,10 @@ struct ExportView: View {
         let existing = lists.map(exporter.fileName).filter { TrackFiles.exists(folder.appending(path: $0)) }
         guard !existing.isEmpty else { return true }
         let alert = NSAlert()
-        alert.messageText = existing.count > 1 ? "Remplacer \(existing.count) playlists ?" : "Remplacer « \(existing[0]) » ?"
-        alert.informativeText = "Ce dossier contient déjà \(existing.joined(separator: ", "))."
-        alert.addButton(withTitle: "Remplacer").hasDestructiveAction = true
-        alert.addButton(withTitle: "Annuler")
+        alert.messageText = existing.count > 1 ? String(localized: "Remplacer \(existing.count) playlists ?") : String(localized: "Remplacer « \(existing[0]) » ?")
+        alert.informativeText = String(localized: "Ce dossier contient déjà \(existing.joined(separator: ", ")).")
+        alert.addButton(withTitle: String(localized: "Remplacer")).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Annuler"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 
@@ -179,7 +179,7 @@ struct ExportView: View {
         if failures.isEmpty {
             NSWorkspace.shared.activateFileViewerSelecting(files)
         } else {
-            app.library.report = .init(title: "L’export est incomplet", failures: failures)
+            app.library.report = .init(title: String(localized: "L’export est incomplet"), failures: failures)
         }
     }
 }

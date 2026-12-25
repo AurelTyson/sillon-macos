@@ -125,7 +125,7 @@ struct ID3Tag {
     private func role(at index: Int) -> Role {
         let frame = frames[index]
         let id = frame.id
-        if frame.opaqueFlags != nil { return .binary(BinaryItem(key: id, detail: "chiffré", payload: frame.payload)) }
+        if frame.opaqueFlags != nil { return .binary(BinaryItem(key: id, detail: String(localized: "chiffré"), payload: frame.payload)) }
         if Self.handledIDs.contains(id) { return .field }
         switch id {
         case "APIC":
@@ -452,7 +452,7 @@ struct ID3Tag {
         let needed = 10 + body.count
         let fits = needed <= available && available - needed <= 1 << 16
         let total = fits ? available : needed + padding
-        guard total - 10 < 1 << 28 else { throw TagError.tooLarge("256 Mo au plus pour un tag ID3") }
+        guard total - 10 < 1 << 28 else { throw TagError.tooLarge(String(localized: "256 Mo au plus pour un tag ID3")) }
         var bytes: Bytes = [0x49, 0x44, 0x33, UInt8(version), 0, 0]
         bytes.appendSyncsafe(total - 10)
         bytes += body

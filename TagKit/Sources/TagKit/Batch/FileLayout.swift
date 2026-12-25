@@ -9,12 +9,24 @@ public struct FileLayout: Equatable, Sendable {
     }
 
     public static let presets = [
-        Preset(label: "Artiste / Album / 01 - Titre", pattern: "{artistealbum}/{album}/{piste:2} - {titre}"),
-        Preset(label: "Artiste / Année - Album / 01 - Titre", pattern: "{artistealbum}/{annee} - {album}/{piste:2} - {titre}"),
-        Preset(label: "Artiste / Album / 1-01 - Titre", pattern: "{artistealbum}/{album}/{disque}-{piste:2} - {titre}"),
-        Preset(label: "Genre / Artiste / Album / 01 - Titre", pattern: "{genre}/{artistealbum}/{album}/{piste:2} - {titre}"),
-        Preset(label: "Artiste / Titre", pattern: "{artiste}/{titre}"),
-        Preset(label: "Tout au même endroit : Artiste - Titre", pattern: "{artiste} - {titre}"),
+        Preset(label: String(localized: "Artiste / Album / 01 - Titre"), pattern: String(localized: "{artistealbum}/{album}/{piste:2} - {titre}")),
+        Preset(
+            label: String(localized: "Artiste / Année - Album / 01 - Titre"),
+            pattern: String(localized: "{artistealbum}/{annee} - {album}/{piste:2} - {titre}")
+        ),
+        Preset(label: String(localized: "Artiste / Album / 1-01 - Titre"), pattern: String(localized: "{artistealbum}/{album}/{disque}-{piste:2} - {titre}")),
+        Preset(
+            label: String(localized: "Genre / Artiste / Album / 01 - Titre"),
+            pattern: String(localized: "{genre}/{artistealbum}/{album}/{piste:2} - {titre}")
+        ),
+        Preset(label: String(localized: "Artiste / Titre"), pattern: String(localized: "{artiste}/{titre}")),
+        Preset(label: String(localized: "Tout au même endroit : Artiste - Titre"), pattern: String(localized: "{artiste} - {titre}")),
+    ]
+
+    /// Ce qui remplace un champ vide.
+    private static let unknownArtist = String(localized: "Artiste inconnu"), compilations = String(localized: "Compilations")
+    private static let fallbacks = [
+        (TagField.artist, unknownArtist), (.album, String(localized: "Album inconnu")), (.genre, String(localized: "Genre inconnu")),
     ]
 
     public var pattern: NamePattern
@@ -43,10 +55,9 @@ public struct FileLayout: Equatable, Sendable {
         var filled = tags
         if tags[.albumArtist].isEmpty {
             // Le premier artiste, pour que « Nina; Paul » reste avec les autres albums de Nina.
-            filled[.albumArtist] = tags.isCompilation ? "Compilations" : tags.list(.artist).first ?? "Artiste inconnu"
+            filled[.albumArtist] = tags.isCompilation ? Self.compilations : tags.list(.artist).first ?? Self.unknownArtist
         }
-        for (field, fallback) in [(TagField.artist, "Artiste inconnu"), (.album, "Album inconnu"), (.genre, "Genre inconnu")]
-        where tags[field].isEmpty { filled[field] = fallback }
+        for (field, name) in Self.fallbacks where tags[field].isEmpty { filled[field] = name }
 
         var components = pattern.rendered(for: filled, fileName: name)
         // Sans titre, le fichier garde son nom : c'est tout ce qu'on sait de lui.

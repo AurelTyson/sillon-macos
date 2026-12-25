@@ -73,7 +73,7 @@ extension Library {
             snapshot.url = root.appending(path: move.to, directoryHint: .notDirectory)
             snapshots[move.id] = snapshot
         }
-        apply(snapshots, named: "Ranger la bibliothèque")
+        apply(snapshots, named: String(localized: "Ranger la bibliothèque"))
 
         // Un fichier attend que celui qui occupe sa place soit parti.
         var waiting = plan.moves

@@ -59,7 +59,7 @@ struct BatchView: View {
         let files = Dictionary(app.library.tracks(ids).map { ($0.url, $0.saved.url) }, uniquingKeysWith: { first, _ in first })
         Task {
             let result = await BatchRunner.run(steps.map(\.operation), on: snapshots, files: files)
-            app.library.apply(result, named: "Traitement par lot")
+            app.library.apply(result, named: String(localized: "Traitement par lot"))
             dismiss()
             if savesFiles { await app.library.save(ids) }
         }
@@ -207,7 +207,7 @@ private struct BatchPreview: View {
             HStack {
                 Text("Aperçu").font(.title3.bold())
                 Spacer()
-                Text("\(changes.count) sur \(Formats.tracks(count)) \(changes.count > 1 ? "changent" : "change")").foregroundStyle(.secondary)
+                Text("\(changes.count) sur \(Formats.tracks(count)) changent").foregroundStyle(.secondary)
             }
             .padding(16)
             if changes.isEmpty {

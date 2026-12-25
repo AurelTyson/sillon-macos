@@ -7,24 +7,33 @@ import Testing
 @MainActor
 @Suite("Guide")
 struct GuideTests {
-    @Test("Le fichier contient tous les chapitres, dans l'ordre, et aucun n'est vide")
-    func chaptersMatchTopics() {
-        #expect(Guide.shared.chapters.map(\.topic) == GuideTopic.allCases)
-        #expect(Guide.shared.chapters.allSatisfy { !$0.blocks.isEmpty })
+    nonisolated static let french = Guide(file: "Guide"), english = Guide(file: "Guide.en")
+
+    @Test("Les deux guides ont tous les chapitres, avec les mêmes blocs dans le même ordre")
+    func translationMatches() {
+        #expect(Self.french.chapters.map(\.topic) == GuideTopic.allCases)
+        #expect(Self.english.chapters.map(\.topic) == GuideTopic.allCases)
+        // Un chapitre ajouté au texte sans l'être à `GuideTopic` décalerait les suivants.
+        #expect(Self.french.title(of: .shortcuts) == "Raccourcis" && Self.english.title(of: .shortcuts) == "Shortcuts")
+        for (chapter, translation) in zip(Self.french.chapters, Self.english.chapters) {
+            #expect(!chapter.blocks.isEmpty)
+            #expect(chapter.blocks.map(shape) == translation.blocks.map(shape), "« \(chapter.title) »")
+        }
     }
 
-    @Test("Chaque lien du guide mène à un chapitre")
+    @Test("Chaque lien du guide mène au bon chapitre, dans les deux langues")
     func linksLeadSomewhere() {
-        let links = Guide.shared.chapters.flatMap(\.blocks).flatMap(texts).flatMap { text in text.runs.compactMap(\.link) }
-        #expect(links.count >= 5)
-        for link in links { #expect(GuideTopic(link: link) != nil, "\(link)") }
-        #expect(GuideTopic(link: URL(filePath: "/tmp")) == nil)
+        func links(_ guide: Guide) -> [URL] { guide.chapters.flatMap(\.blocks).flatMap(texts).flatMap { text in text.runs.compactMap(\.link) } }
+        let topics = links(Self.french).map(Self.french.topic)
+        #expect(topics.count >= 5 && !topics.contains(nil))
+        #expect(links(Self.english).map(Self.english.topic) == topics)
+        #expect(Self.french.topic(for: URL(filePath: "/tmp")) == nil)
     }
 
-    @Test("Aucune mise en forme ne s'affiche telle quelle")
-    func markdownIsUnderstood() {
-        for chapter in Guide.shared.chapters {
-            for sign in ["**", "](", "###", "---", "`"] { #expect(!chapter.text.contains(sign), "\(sign) dans « \(chapter.topic.rawValue) »") }
+    @Test("Aucune mise en forme ne s'affiche telle quelle", arguments: [french, english])
+    func markdownIsUnderstood(guide: Guide) {
+        for chapter in guide.chapters {
+            for sign in ["**", "](", "###", "---", "`"] { #expect(!chapter.text.contains(sign), "\(sign) dans « \(chapter.title) »") }
         }
     }
 
@@ -50,6 +59,18 @@ struct GuideTests {
         for shortcut in announced where shortcut != "Espace" && shortcut.last?.isNumber == false { #expect(known.contains(shortcut), "\(shortcut)") }
         let ratings = items(of: menu).first { $0.title == "Note" }?.submenu?.items ?? []
         #expect(ratings.map(\.keyEquivalentModifierMask) == Array(repeating: [.control, .command], count: 6))
+    }
+
+    /// Le genre d'un bloc et son nombre d'éléments : ce qu'une traduction ne change pas.
+    private func shape(_ block: Guide.Block) -> String {
+        switch block {
+        case .heading: "titre"
+        case .paragraph: "paragraphe"
+        case .bullets(let items): "liste de \(items.count)"
+        case .steps(let items): "étapes, \(items.count)"
+        case .code: "code"
+        case .table(let rows): "tableau de \(rows.map(\.count))"
+        }
     }
 
     private func texts(in block: Guide.Block) -> [AttributedString] {

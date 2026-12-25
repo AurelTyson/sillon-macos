@@ -34,17 +34,18 @@ actor AssistantCatalog {
 
         /// Les morceaux demandés, dans l'ordre et sans doublon. Un chemin hors de la bibliothèque est refusé.
         func tracks(at paths: [String]) throws -> [Track] {
-            guard !paths.isEmpty else { throw AssistantError("Aucun chemin donné.") }
+            guard !paths.isEmpty else { throw AssistantError(String(localized: "Aucun chemin donné.")) }
             var seen: Set<Int> = [], unknown: [String] = []
             for path in paths {
                 guard let index = byPath[URL(filePath: path).standardizedFileURL.path] else { unknown.append(path); continue }
                 seen.insert(index)
             }
             guard unknown.isEmpty else {
-                throw AssistantError("Pas dans la bibliothèque de Sillon : \(unknown.prefix(5).joined(separator: ", ")). Reprends les chemins donnés par search_library.")
+                let names = unknown.prefix(5).joined(separator: ", ")
+                throw AssistantError(String(localized: "Pas dans la bibliothèque de Sillon : \(names). Reprends les chemins donnés par search_library."))
             }
             guard seen.count <= AssistantCatalog.limit else {
-                throw AssistantError("\(seen.count) morceaux d'un coup, c'est trop : \(AssistantCatalog.limit) au plus par demande.")
+                throw AssistantError(String(localized: "\(seen.count) morceaux d'un coup, c'est trop : \(AssistantCatalog.limit) au plus par demande."))
             }
             var kept: Set<Int> = []
             return paths.compactMap { path in
@@ -59,14 +60,14 @@ actor AssistantCatalog {
                 return list.trackIDs.compactMap { byID[$0] }
             }
             if let list = archive.smartPlaylists.first(where: { isWanted($0.name) }) { return tracks.filter { list.matches($0) } }
-            throw AssistantError("Aucune playlist « \(name) ». Demande list_playlists pour voir leurs noms.")
+            throw AssistantError(String(localized: "Aucune playlist « \(name) ». Demande list_playlists pour voir leurs noms."))
         }
     }
 
     /// La bibliothèque de l'app, complétée par ce qui a changé sur le disque depuis.
     func contents() throws -> Contents {
         guard let archive = try LibraryStorage.peek(in: folder) else {
-            throw AssistantError("Sillon n'a pas encore de bibliothèque. Ouvre l'app et ajoute un dossier de musique.")
+            throw AssistantError(String(localized: "Sillon n'a pas encore de bibliothèque. Ouvre l'app et ajoute un dossier de musique."))
         }
         var tracks = archive.tracks.compactMap { stored in
             current(Track(
@@ -149,11 +150,11 @@ actor AssistantCatalog {
 
     /// Écrit une playlist M3U8 dans un dossier suivi, sans jamais remplacer un fichier.
     func createPlaylist(named name: String, paths: [String], in subfolder: String?) throws -> (file: URL, count: Int) {
-        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw AssistantError("La playlist a besoin d'un nom.") }
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw AssistantError(String(localized: "La playlist a besoin d'un nom.")) }
         let contents = try contents()
         let list = PlaylistExporter.List(name: name, tracks: try contents.tracks(at: paths))
         guard let root = contents.archive.folders.first else {
-            throw AssistantError("Sillon ne suit aucun dossier où poser la playlist. Ajoute un dossier de musique dans l'app.")
+            throw AssistantError(String(localized: "Sillon ne suit aucun dossier où poser la playlist. Ajoute un dossier de musique dans l'app."))
         }
         var destination = root.standardizedFileURL
         if let subfolder {
@@ -161,7 +162,7 @@ actor AssistantCatalog {
             let wanted = URL(filePath: subfolder, directoryHint: .isDirectory).resolvingSymlinksInPath()
             let isInside = contents.archive.folders.contains { (wanted.path + "/").hasPrefix($0.resolvingSymlinksInPath().path + "/") }
             guard isInside, (try? wanted.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else {
-                throw AssistantError("« \(subfolder) » n'est pas un dossier suivi par Sillon.")
+                throw AssistantError(String(localized: "« \(subfolder) » n'est pas un dossier suivi par Sillon."))
             }
             destination = wanted
         }

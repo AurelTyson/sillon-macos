@@ -51,23 +51,23 @@ nonisolated struct SmartPlaylist: Identifiable, Codable, Equatable, Sendable {
 
         var label: String {
             switch self {
-            case .title: "Titre"
-            case .artist: "Artiste"
-            case .albumArtist: "Artiste de l’album"
-            case .album: "Album"
-            case .genre: "Genre"
-            case .composer: "Compositeur"
-            case .comment: "Commentaire"
-            case .fileName: "Nom du fichier"
-            case .format: "Format"
-            case .year: "Année"
-            case .rating: "Note (étoiles)"
-            case .bpm: "BPM"
-            case .duration: "Durée (minutes)"
-            case .bitrate: "Débit (kbit/s)"
-            case .addedDaysAgo: "Ajouté depuis (jours)"
-            case .cover: "Pochette"
-            case .lyrics: "Paroles"
+            case .title: String(localized: "Titre")
+            case .artist: String(localized: "Artiste")
+            case .albumArtist: String(localized: "Artiste de l’album")
+            case .album: String(localized: "Album")
+            case .genre: String(localized: "Genre")
+            case .composer: String(localized: "Compositeur")
+            case .comment: String(localized: "Commentaire")
+            case .fileName: String(localized: "Nom du fichier")
+            case .format: String(localized: "Format")
+            case .year: String(localized: "Année")
+            case .rating: String(localized: "Note (étoiles)")
+            case .bpm: String(localized: "BPM")
+            case .duration: String(localized: "Durée (minutes)")
+            case .bitrate: String(localized: "Débit (kbit/s)")
+            case .addedDaysAgo: String(localized: "Ajouté depuis (jours)")
+            case .cover: String(localized: "Pochette")
+            case .lyrics: String(localized: "Paroles")
             }
         }
     }
@@ -89,15 +89,15 @@ nonisolated struct SmartPlaylist: Identifiable, Codable, Equatable, Sendable {
 
         var label: String {
             switch self {
-            case .contains: "contient"
-            case .excludes: "ne contient pas"
-            case .equals: "est"
-            case .differs: "n’est pas"
-            case .startsWith: "commence par"
-            case .atLeast: "au moins"
-            case .atMost: "au plus"
-            case .present: "présente"
-            case .absent: "absente"
+            case .contains: String(localized: "contient")
+            case .excludes: String(localized: "ne contient pas")
+            case .equals: String(localized: "est")
+            case .differs: String(localized: "n’est pas")
+            case .startsWith: String(localized: "commence par")
+            case .atLeast: String(localized: "au moins")
+            case .atMost: String(localized: "au plus")
+            case .present: String(localized: "présente")
+            case .absent: String(localized: "absente")
             }
         }
     }

@@ -55,7 +55,7 @@ struct SidebarView: View {
         .safeAreaInset(edge: .bottom) {
             Menu {
                 Button("Playlist") { app.createPlaylist(with: []) }
-                Button("Playlist intelligente…") { app.sheet = .smartPlaylist(SmartPlaylist(name: "Playlist intelligente")) }
+                Button("Playlist intelligente…") { app.sheet = .smartPlaylist(SmartPlaylist(name: String(localized: "Playlist intelligente"))) }
             } label: {
                 Label("Nouvelle playlist", systemImage: "plus")
             }
@@ -82,7 +82,7 @@ struct SidebarView: View {
     /// Dans un album ouvert depuis les vignettes, « Albums » reste sélectionné.
     private var selected: Browser.Section? { app.browser.parent ?? app.browser.section }
 
-    private func item(_ section: Browser.Section, _ title: String, _ symbol: String) -> some View {
+    private func item(_ section: Browser.Section, _ title: LocalizedStringKey, _ symbol: String) -> some View {
         Label(title, systemImage: symbol).tag(section)
     }
 
@@ -131,6 +131,6 @@ private struct PlaylistItem: View {
         guard app.renamedPlaylist == list.id else { return }
         app.renamedPlaylist = nil
         let name = name.trimmingCharacters(in: .whitespaces)
-        if !name.isEmpty, name != list.name { app.library.updatePlaylist(list.id, named: "Renommer la playlist") { $0.name = name } }
+        if !name.isEmpty, name != list.name { app.library.updatePlaylist(list.id, named: String(localized: "Renommer la playlist")) { $0.name = name } }
     }
 }

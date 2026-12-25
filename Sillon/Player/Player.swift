@@ -84,7 +84,7 @@ final class Player: NSObject {
             analyze(track.saved.url)
         } catch {
             stop()
-            problem = "Lecture impossible : \(error.localizedDescription)"
+            problem = String(localized: "Lecture impossible : \(error.localizedDescription)")
         }
     }
 

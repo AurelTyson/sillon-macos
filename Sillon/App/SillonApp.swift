@@ -68,11 +68,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
         let alert = NSAlert()
-        alert.messageText = "Enregistrer les modifications avant de quitter ?"
-        alert.informativeText = "\(Formats.tracks(library.dirtyCount)) en attente. Sans enregistrement, les fichiers restent comme avant."
-        alert.addButton(withTitle: "Enregistrer")
-        alert.addButton(withTitle: "Annuler")
-        alert.addButton(withTitle: "Ne pas enregistrer").hasDestructiveAction = true
+        alert.messageText = String(localized: "Enregistrer les modifications avant de quitter ?")
+        alert.informativeText = String(localized: "\(Formats.tracks(library.dirtyCount)) en attente. Sans enregistrement, les fichiers restent comme avant.")
+        alert.addButton(withTitle: String(localized: "Enregistrer"))
+        alert.addButton(withTitle: String(localized: "Annuler"))
+        alert.addButton(withTitle: String(localized: "Ne pas enregistrer")).hasDestructiveAction = true
         switch alert.runModal() {
         // Un échec s'affiche dans la fenêtre : on ne quitte pas par-dessus.
         case .alertFirstButtonReturn: return library.finish(saving: true) ? .terminateNow : .terminateCancel
@@ -86,10 +86,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 private func confirmsStoppingCopy() -> Bool {
     let alert = NSAlert()
-    alert.messageText = "Arrêter la copie en cours et quitter ?"
-    alert.informativeText = "Les morceaux déjà copiés restent sur le support. La prochaine copie reprendra la suite."
-    alert.addButton(withTitle: "Continuer la copie")
-    alert.addButton(withTitle: "Arrêter et quitter")
+    alert.messageText = String(localized: "Arrêter la copie en cours et quitter ?")
+    alert.informativeText = String(localized: "Les morceaux déjà copiés restent sur le support. La prochaine copie reprendra la suite.")
+    alert.addButton(withTitle: String(localized: "Continuer la copie"))
+    alert.addButton(withTitle: String(localized: "Arrêter et quitter"))
     return alert.runModal() == .alertSecondButtonReturn
 }
 

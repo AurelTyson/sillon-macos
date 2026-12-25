@@ -54,7 +54,7 @@ private struct TrackTable: View {
             // Les fichiers ne bougent pas, et ⌘Z annule.
             if case .playlist(let id) = browser.section {
                 let removed = browser.selection
-                app.library.updatePlaylist(id, named: "Retirer de la playlist") { $0.trackIDs.removeAll(where: removed.contains) }
+                app.library.updatePlaylist(id, named: String(localized: "Retirer de la playlist")) { $0.trackIDs.removeAll(where: removed.contains) }
             } else {
                 app.library.remove(browser.selection)
             }
@@ -174,7 +174,7 @@ private struct RatingCell: View {
 
     var body: some View {
         StarsView(stars: row.stars, size: 10) { stars in
-            app.library.edit([row.id], named: "Noter") { $0.stars = stars }
+            app.library.edit([row.id], named: String(localized: "Noter")) { $0.stars = stars }
         }
     }
 }
@@ -192,12 +192,12 @@ struct TrackMenu: View {
                 Button("Nouvelle playlist") { app.createPlaylist(with: ordered) }
                 Divider()
                 ForEach(app.library.playlists) { list in
-                    Button(list.name) { app.library.updatePlaylist(list.id, named: "Ajouter à la playlist") { $0.insert(ordered) } }
+                    Button(list.name) { app.library.updatePlaylist(list.id, named: String(localized: "Ajouter à la playlist")) { $0.insert(ordered) } }
                 }
             }
             if case .playlist(let id) = app.browser.section {
                 Button("Retirer de la playlist") {
-                    app.library.updatePlaylist(id, named: "Retirer de la playlist") { $0.trackIDs.removeAll(where: ids.contains) }
+                    app.library.updatePlaylist(id, named: String(localized: "Retirer de la playlist")) { $0.trackIDs.removeAll(where: ids.contains) }
                 }
             }
             Divider()
@@ -256,11 +256,11 @@ private struct CollectionHeader: View {
 
     private var kind: String {
         switch app.browser.section {
-        case .album: "ALBUM"
-        case .artist: "ARTISTE"
-        case .genre: "GENRE"
-        case .smartPlaylist: "PLAYLIST INTELLIGENTE"
-        default: "PLAYLIST"
+        case .album: String(localized: "ALBUM")
+        case .artist: String(localized: "ARTISTE")
+        case .genre: String(localized: "GENRE")
+        case .smartPlaylist: String(localized: "PLAYLIST INTELLIGENTE")
+        default: String(localized: "PLAYLIST")
         }
     }
 

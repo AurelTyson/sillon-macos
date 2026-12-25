@@ -16,30 +16,30 @@ struct TutorialView: View {
 
         var title: String {
             switch self {
-            case .welcome: "Bienvenue dans Sillon"
-            case .adding: "Ajoute ta musique"
-            case .editing: "Corrige plusieurs morceaux d’un coup"
-            case .batch: "Laisse Sillon faire le tri"
-            case .next: "Et quand tout est propre"
+            case .welcome: String(localized: "Bienvenue dans Sillon")
+            case .adding: String(localized: "Ajoute ta musique")
+            case .editing: String(localized: "Corrige plusieurs morceaux d’un coup")
+            case .batch: String(localized: "Laisse Sillon faire le tri")
+            case .next: String(localized: "Et quand tout est propre")
             }
         }
 
         var text: String {
             switch self {
             case .welcome:
-                "Titres, artistes, pochettes, paroles : Sillon corrige et range les informations de ta musique. "
-                    + "Ce tour prend une minute, et tu peux tout essayer : les morceaux d’exemple n’existent pas."
+                String(localized: "Titres, artistes, pochettes, paroles : Sillon corrige et range les informations de ta musique. ")
+                    + String(localized: "Ce tour prend une minute, et tu peux tout essayer : les morceaux d’exemple n’existent pas.")
             case .adding:
-                "Dépose un dossier dans la fenêtre, ou choisis-le avec ⌘O. Tes fichiers restent où ils sont. "
-                    + "Sillon suit le dossier : les morceaux que tu y mets plus tard apparaissent tout seuls."
+                String(localized: "Dépose un dossier dans la fenêtre, ou choisis-le avec ⌘O. Tes fichiers restent où ils sont. ")
+                    + String(localized: "Sillon suit le dossier : les morceaux que tu y mets plus tard apparaissent tout seuls.")
             case .editing:
-                "Ces trois morceaux sont sélectionnés : tape un nom d’album, il va dans les trois. "
-                    + "Le point signale ce qui n’est pas enregistré. Rien n’est écrit dans tes fichiers avant ⌘S, et ⌘Z annule."
+                String(localized: "Ces trois morceaux sont sélectionnés : tape un nom d’album, il va dans les trois. ")
+                    + String(localized: "Le point signale ce qui n’est pas enregistré. Rien n’est écrit dans tes fichiers avant ⌘S, et ⌘Z annule.")
             case .batch:
-                "Ces fichiers n’ont aucun tag, seulement un nom. Active les étapes pour voir ce que Sillon en tire. "
-                    + "Dans l’app, sélectionne des morceaux et tape ⌘B : l’aperçu montre tout avant d’appliquer."
+                String(localized: "Ces fichiers n’ont aucun tag, seulement un nom. Active les étapes pour voir ce que Sillon en tire. ")
+                    + String(localized: "Dans l’app, sélectionne des morceaux et tape ⌘B : l’aperçu montre tout avant d’appliquer.")
             case .next:
-                "Le guide explique tout en détail. Ouvre-le avec ⌘?, ou depuis le menu Aide : tu y retrouveras aussi ce didacticiel."
+                String(localized: "Le guide explique tout en détail. Ouvre-le avec ⌘?, ou depuis le menu Aide : tu y retrouveras aussi ce didacticiel.")
             }
         }
     }
@@ -178,7 +178,7 @@ private struct TrialRow: View {
             ArtworkView(row: nil, side: 28).accessibilityHidden(true)
             Text(item.tags[.title]).fontWeight(.medium).frame(width: 150, alignment: .leading)
             Text(item.tags[.artist]).foregroundStyle(.secondary).frame(width: 130, alignment: .leading)
-            Text(item.tags[.album].isEmpty ? "Sans album" : item.tags[.album])
+            Text(item.tags[.album].isEmpty ? String(localized: "Sans album") : item.tags[.album])
                 .foregroundStyle(item.tags[.album].isEmpty ? .tertiary : .primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Circle().fill(.tint).frame(width: 7, height: 7).opacity(isDirty ? 1 : 0)
@@ -200,7 +200,7 @@ private struct BatchTrial: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 10) {
                 ForEach(TutorialTrial.Step.allCases) { step in
-                    Toggle(step.rawValue, systemImage: step.operation.symbol, isOn: Binding(
+                    Toggle(step.operation.label, systemImage: step.operation.symbol, isOn: Binding(
                         get: { trial.steps.contains(step) },
                         set: { isOn in
                             withAnimation(.snappy) {
@@ -214,7 +214,7 @@ private struct BatchTrial: View {
             }
             .controlSize(.large)
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 11) {
-                GridRow { ForEach(["Fichier", "Piste", "Artiste", "Titre"], id: \.self) { Text($0) } }
+                GridRow { ForEach([String(localized: "Fichier"), String(localized: "Piste"), String(localized: "Artiste"), String(localized: "Titre")], id: \.self) { Text($0) } }
                     .font(.callout.weight(.semibold)).foregroundStyle(.secondary)
                 ForEach(trial.processed) { item in
                     Divider()
@@ -242,9 +242,9 @@ private struct BatchTrial: View {
 private struct NextSteps: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            card("Playlists", "music.note.list", "⌘N", "À la main ou avec des règles, à exporter en M3U.")
-            card("Ranger", "folder", "⇧⌘L", "Tes fichiers vont dans des dossiers par artiste et par album.")
-            card("Baladeur", "sdcard", "⇧⌘D", "Ta musique part sur une carte SD ou une clé.")
+            card(String(localized: "Playlists"), "music.note.list", "⌘N", String(localized: "À la main ou avec des règles, à exporter en M3U."))
+            card(String(localized: "Ranger"), "folder", "⇧⌘L", String(localized: "Tes fichiers vont dans des dossiers par artiste et par album."))
+            card(String(localized: "Baladeur"), "sdcard", "⇧⌘D", String(localized: "Ta musique part sur une carte SD ou une clé."))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

@@ -33,57 +33,125 @@ public enum TagField: String, CaseIterable, Codable, CodingKeyRepresentable, Has
     public var isMultiline: Bool { self == .comment || self == .lyrics }
 
     /// Nom affiché, aussi utilisé dans les colonnes et les menus.
-    public var label: String { names.label }
-
-    /// Nom court entre accolades dans les modèles de noms de fichiers : `{artiste}`.
-    public var token: String { names.token }
-
-    private var names: (label: String, token: String) {
+    public var label: String {
         switch self {
-        case .title: ("Titre", "titre")
-        case .subtitle: ("Sous-titre", "soustitre")
-        case .artist: ("Artiste", "artiste")
-        case .albumArtist: ("Artiste de l’album", "artistealbum")
-        case .album: ("Album", "album")
-        case .genre: ("Genre", "genre")
-        case .date: ("Date", "date")
-        case .trackNumber: ("Piste", "piste")
-        case .trackTotal: ("Nombre de pistes", "pistes")
-        case .discNumber: ("Disque", "disque")
-        case .discTotal: ("Nombre de disques", "disques")
-        case .discSubtitle: ("Titre du disque", "titredisque")
-        case .compilation: ("Compilation", "compilation")
-        case .rating: ("Note", "note")
-        case .bpm: ("BPM", "bpm")
-        case .initialKey: ("Tonalité", "tonalite")
-        case .mood: ("Ambiance", "ambiance")
-        case .language: ("Langue", "langue")
-        case .grouping: ("Regroupement", "regroupement")
-        case .composer: ("Compositeur", "compositeur")
-        case .lyricist: ("Parolier", "parolier")
-        case .conductor: ("Chef d’orchestre", "chef")
-        case .remixer: ("Remixeur", "remixeur")
-        case .work: ("Œuvre", "oeuvre")
-        case .movementName: ("Mouvement", "mouvement")
-        case .movementNumber: ("N° de mouvement", "numeromouvement")
-        case .movementTotal: ("Nombre de mouvements", "mouvements")
-        case .comment: ("Commentaire", "commentaire")
-        case .lyrics: ("Paroles", "paroles")
-        case .originalDate: ("Date d’origine", "dateorigine")
-        case .publisher: ("Label", "label")
-        case .copyright: ("Copyright", "copyright")
-        case .isrc: ("ISRC", "isrc")
-        case .catalogNumber: ("N° de catalogue", "catalogue")
-        case .barcode: ("Code-barres", "codebarres")
-        case .mediaType: ("Support", "support")
-        case .website: ("Site web", "site")
-        case .encodedBy: ("Encodé par", "encodepar")
-        case .encoderSettings: ("Encodeur", "encodeur")
-        case .titleSort: ("Tri du titre", "trititre")
-        case .artistSort: ("Tri de l’artiste", "triartiste")
-        case .albumArtistSort: ("Tri de l’artiste de l’album", "triartistealbum")
-        case .albumSort: ("Tri de l’album", "trialbum")
-        case .composerSort: ("Tri du compositeur", "tricompositeur")
+        case .title: String(localized: "Titre")
+        case .subtitle: String(localized: "Sous-titre")
+        case .artist: String(localized: "Artiste")
+        case .albumArtist: String(localized: "Artiste de l’album")
+        case .album: String(localized: "Album")
+        case .genre: String(localized: "Genre")
+        case .date: String(localized: "Date")
+        case .trackNumber: String(localized: "Piste")
+        case .trackTotal: String(localized: "Nombre de pistes")
+        case .discNumber: String(localized: "Disque")
+        case .discTotal: String(localized: "Nombre de disques")
+        case .discSubtitle: String(localized: "Titre du disque")
+        case .compilation: String(localized: "Compilation")
+        case .rating: String(localized: "Note")
+        case .bpm: String(localized: "BPM")
+        case .initialKey: String(localized: "Tonalité")
+        case .mood: String(localized: "Ambiance")
+        case .language: String(localized: "Langue")
+        case .grouping: String(localized: "Regroupement")
+        case .composer: String(localized: "Compositeur")
+        case .lyricist: String(localized: "Parolier")
+        case .conductor: String(localized: "Chef d’orchestre")
+        case .remixer: String(localized: "Remixeur")
+        case .work: String(localized: "Œuvre")
+        case .movementName: String(localized: "Mouvement")
+        case .movementNumber: String(localized: "N° de mouvement")
+        case .movementTotal: String(localized: "Nombre de mouvements")
+        case .comment: String(localized: "Commentaire")
+        case .lyrics: String(localized: "Paroles")
+        case .originalDate: String(localized: "Date d’origine")
+        case .publisher: String(localized: "Label")
+        case .copyright: String(localized: "Copyright")
+        case .isrc: String(localized: "ISRC")
+        case .catalogNumber: String(localized: "N° de catalogue")
+        case .barcode: String(localized: "Code-barres")
+        case .mediaType: String(localized: "Support")
+        case .website: String(localized: "Site web")
+        case .encodedBy: String(localized: "Encodé par")
+        case .encoderSettings: String(localized: "Encodeur")
+        case .titleSort: String(localized: "Tri du titre")
+        case .artistSort: String(localized: "Tri de l’artiste")
+        case .albumArtistSort: String(localized: "Tri de l’artiste de l’album")
+        case .albumSort: String(localized: "Tri de l’album")
+        case .composerSort: String(localized: "Tri du compositeur")
+        }
+    }
+
+    /// Nom court entre accolades dans les modèles de noms de fichiers : `{artiste}`, ou `{artist}` en anglais.
+    public var token: String { Wording.isFrench ? frenchToken : englishToken }
+
+    /// Le champ qu'un jeton désigne, dans une langue ou dans l'autre : un modèle gardé survit à un changement de langue.
+    static func named(_ token: String) -> TagField? { tokens[token.lowercased()] }
+
+    private static let tokens = Dictionary(
+        allCases.flatMap { field in [field.frenchToken, field.englishToken, field.rawValue].map { ($0.lowercased(), field) } },
+        uniquingKeysWith: { first, _ in first }
+    )
+
+    var englishToken: String {
+        switch self {
+        case .trackNumber: "track"
+        case .trackTotal: "tracks"
+        case .discNumber: "disc"
+        case .discTotal: "discs"
+        case .movementNumber: "movement"
+        case .movementTotal: "movements"
+        case .initialKey: "key"
+        default: rawValue
+        }
+    }
+
+    var frenchToken: String {
+        switch self {
+        case .title: "titre"
+        case .subtitle: "soustitre"
+        case .artist: "artiste"
+        case .albumArtist: "artistealbum"
+        case .album: "album"
+        case .genre: "genre"
+        case .date: "date"
+        case .trackNumber: "piste"
+        case .trackTotal: "pistes"
+        case .discNumber: "disque"
+        case .discTotal: "disques"
+        case .discSubtitle: "titredisque"
+        case .compilation: "compilation"
+        case .rating: "note"
+        case .bpm: "bpm"
+        case .initialKey: "tonalite"
+        case .mood: "ambiance"
+        case .language: "langue"
+        case .grouping: "regroupement"
+        case .composer: "compositeur"
+        case .lyricist: "parolier"
+        case .conductor: "chef"
+        case .remixer: "remixeur"
+        case .work: "oeuvre"
+        case .movementName: "mouvement"
+        case .movementNumber: "numeromouvement"
+        case .movementTotal: "mouvements"
+        case .comment: "commentaire"
+        case .lyrics: "paroles"
+        case .originalDate: "dateorigine"
+        case .publisher: "label"
+        case .copyright: "copyright"
+        case .isrc: "isrc"
+        case .catalogNumber: "catalogue"
+        case .barcode: "codebarres"
+        case .mediaType: "support"
+        case .website: "site"
+        case .encodedBy: "encodepar"
+        case .encoderSettings: "encodeur"
+        case .titleSort: "trititre"
+        case .artistSort: "triartiste"
+        case .albumArtistSort: "triartistealbum"
+        case .albumSort: "trialbum"
+        case .composerSort: "tricompositeur"
         }
     }
 }

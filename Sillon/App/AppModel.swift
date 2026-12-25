@@ -82,8 +82,8 @@ final class AppModel {
 
     func chooseFiles() {
         let panel = NSOpenPanel()
-        panel.message = "Choisis des morceaux, des dossiers ou des playlists M3U."
-        panel.prompt = "Ajouter"
+        panel.message = String(localized: "Choisis des morceaux, des dossiers ou des playlists M3U.")
+        panel.prompt = String(localized: "Ajouter")
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.audio, .folder, .m3uPlaylist]
@@ -108,7 +108,7 @@ final class AppModel {
 
     func relocate(_ ids: Set<UUID>) {
         let panel = NSOpenPanel()
-        panel.message = "Dans quel dossier chercher ces fichiers ?"
+        panel.message = String(localized: "Dans quel dossier chercher ces fichiers ?")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         guard panel.runModal() == .OK, let folder = panel.url else { return }
@@ -127,7 +127,7 @@ final class AppModel {
     func pasteTags() {
         guard let clipboard else { return }
         let personal: Set<TagField> = [.title, .trackNumber, .titleSort, .isrc, .lyrics, .rating]
-        library.edit(browser.selectedIDs, named: "Coller les tags") { tags in
+        library.edit(browser.selectedIDs, named: String(localized: "Coller les tags")) { tags in
             for field in TagField.allCases where !personal.contains(field) && !clipboard[field].isEmpty {
                 tags[field] = clipboard[field]
             }
@@ -136,7 +136,7 @@ final class AppModel {
     }
 
     func rate(_ stars: Int) {
-        library.edit(browser.selectedIDs, named: "Noter") { $0.stars = stars }
+        library.edit(browser.selectedIDs, named: String(localized: "Noter")) { $0.stars = stars }
     }
 
     // MARK: - Lot et export
@@ -188,21 +188,21 @@ final class AppModel {
 
     var currentTitle: String {
         switch browser.section {
-        case .tracks: "Morceaux"
-        case .recent: "Ajouts récents"
-        case .unsaved: "Non enregistrés"
-        case .incomplete: "À compléter"
-        case .duplicates: "Doublons"
-        case .albums: "Albums"
-        case .artists: "Artistes"
-        case .genres: "Genres"
-        case .statistics: "Statistiques"
+        case .tracks: String(localized: "Morceaux")
+        case .recent: String(localized: "Ajouts récents")
+        case .unsaved: String(localized: "Non enregistrés")
+        case .incomplete: String(localized: "À compléter")
+        case .duplicates: String(localized: "Doublons")
+        case .albums: String(localized: "Albums")
+        case .artists: String(localized: "Artistes")
+        case .genres: String(localized: "Genres")
+        case .statistics: String(localized: "Statistiques")
         case .facet(let facet): facet.label
         case .album(let key): key.title
         case .artist(let name), .genre(let name): name
         case .folder(let url): url.lastPathComponent
-        case .playlist(let id): library.playlist(id)?.name ?? "Playlist"
-        case .smartPlaylist(let id): library.smartPlaylist(id)?.name ?? "Playlist"
+        case .playlist(let id): library.playlist(id)?.name ?? String(localized: "Playlist")
+        case .smartPlaylist(let id): library.smartPlaylist(id)?.name ?? String(localized: "Playlist")
         }
     }
 }

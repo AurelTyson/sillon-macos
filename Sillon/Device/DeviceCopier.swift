@@ -212,7 +212,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
     ) async -> Outcome {
         var outcome = Outcome(), state = Progress()
         guard var manifest = try? manifest() else {
-            outcome.interruption = "Le support ne répond plus."
+            outcome.interruption = String(localized: "Le support ne répond plus.")
             return outcome
         }
         var missing = Set(plan.copies.map(\.id))
@@ -265,10 +265,10 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
             }
             outcome.playlists = try write(lists, tracks: plan.paths.filter { !missing.contains($0.key) }, sources, &manifest)
         } catch is CancellationError {
-            outcome.interruption = "Copie arrêtée. Relance-la pour la reprendre où elle en était."
+            outcome.interruption = String(localized: "Copie arrêtée. Relance-la pour la reprendre où elle en était.")
         } catch {
             outcome.interruption = TrackFiles.exists(folder.deletingLastPathComponent())
-                ? error.localizedDescription : "Le support a été débranché pendant la copie."
+                ? error.localizedDescription : String(localized: "Le support a été débranché pendant la copie.")
         }
         await conversions.close()
         try? save(manifest)

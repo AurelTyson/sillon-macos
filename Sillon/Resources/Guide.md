@@ -301,6 +301,12 @@ Tape ⌘, pour ouvrir les réglages.
 
 Sillon peut chercher une nouvelle version chaque jour, et l’installer sans demander. Pour vérifier tout de suite : menu **Sillon › Rechercher les mises à jour…**.
 
+### Langue
+
+Sillon parle français et anglais, et suit la langue de ton Mac. Pour en choisir une autre pour Sillon seulement : **Réglages Système › Général › Langue et région › Applications**.
+
+Les modèles de noms acceptent les jetons des deux langues : ceux que tu as gardés marchent encore si tu en changes.
+
 ## En cas de souci
 
 ### Un morceau affiche un triangle jaune

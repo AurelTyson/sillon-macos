@@ -11,7 +11,7 @@ struct GuideView: View {
         let chapters = Guide.shared.chapters(matching: search)
         NavigationSplitView {
             List(chapters, selection: Binding(get: { app.guideTopic }, set: { if let topic = $0 { app.guideTopic = topic } })) { chapter in
-                Label(chapter.topic.rawValue, systemImage: chapter.topic.symbol)
+                Label(chapter.title, systemImage: chapter.topic.symbol)
             }
             .overlay { if chapters.isEmpty { ContentUnavailableView.search(text: search) } }
             .searchable(text: $search, placement: .sidebar, prompt: "Chercher dans le guide")
@@ -26,7 +26,7 @@ struct GuideView: View {
             if let first = chapters.first, !chapters.contains(where: { $0.topic == app.guideTopic }) { app.guideTopic = first.topic }
         }
         .environment(\.openURL, OpenURLAction { link in
-            guard let topic = GuideTopic(link: link) else { return .systemAction }
+            guard let topic = Guide.shared.topic(for: link) else { return .systemAction }
             search = ""
             app.guideTopic = topic
             return .handled
@@ -48,7 +48,7 @@ struct GuideLink: View {
             app.guideTopic = topic
             openWindow(id: GuideView.windowID)
         }
-        .help("Guide : \(topic.rawValue)")
+        .help("Guide : \(Guide.shared.title(of: topic))")
     }
 }
 
@@ -58,7 +58,7 @@ private struct ChapterView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(chapter.topic.rawValue).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text(chapter.title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 // Le texte est figé : la place d'un bloc suffit à le reconnaître.
                 ForEach(Array(chapter.blocks.enumerated()), id: \.offset) { _, block in BlockView(block: block) }
             }

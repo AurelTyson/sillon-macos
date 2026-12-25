@@ -6,7 +6,7 @@
 Lance la vraie app avec « --mcp » sur une copie de la discothèque de démonstration, et lui parle avec le SDK Python officiel :
 un autre code que le nôtre lit nos réponses, et mutagen relit les fichiers écrits.
 """
-import asyncio, json, pathlib, shutil, sys, time
+import asyncio, json, pathlib, re, shutil, sys, time
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mutagen.id3 import ID3
@@ -31,8 +31,21 @@ def check(what, passed, detail=""):
     bad += not passed
     print(f"{'✔' if passed else '✘'} {what}{'' if passed else f' : {detail}'}")
 
+def arguments(language):
+    return ["-libraryFolder", str(library.parent), "-AppleLanguages", f"({language})", "--mcp"]
+
+async def english():
+    program = StdioServerParameters(command=str(app / "Contents/MacOS/Sillon"), args=arguments("en"))
+    async with stdio_client(program) as streams, ClientSession(*streams) as session:
+        hello = await session.initialize()
+        texts = [hello.instructions, *(json.dumps(tool.model_dump(mode="json"), ensure_ascii=False) for tool in (await session.list_tools()).tools)]
+        left = [text for text in texts if re.search(r"[«»À-ÖØ-öø-ÿ]| (les|des|une|dans) ", text)]
+        check("En anglais, il ne reste pas de français", "Start with search_library" in texts[0] and not left, left)
+        result = await session.call_tool("read_tags", {"paths": ["/etc/hosts"]})
+        check("Les erreurs aussi sont en anglais", "Not in Sillon's library" in result.content[0].text, result.content[0].text)
+
 async def main():
-    program = StdioServerParameters(command=str(app / "Contents/MacOS/Sillon"), args=["-libraryFolder", str(library.parent), "--mcp"])
+    program = StdioServerParameters(command=str(app / "Contents/MacOS/Sillon"), args=arguments("fr"))
     start = time.time()
     async with stdio_client(program) as streams, ClientSession(*streams) as session:
         hello = await session.initialize()
@@ -69,5 +82,6 @@ async def main():
         check("La bibliothèque de l'app n'est pas touchée", library.read_bytes() == before)
 
 asyncio.run(asyncio.wait_for(main(), 60))
+asyncio.run(asyncio.wait_for(english(), 30))
 shutil.rmtree(work)
 sys.exit(bad > 0)

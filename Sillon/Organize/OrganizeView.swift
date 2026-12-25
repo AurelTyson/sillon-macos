@@ -69,13 +69,13 @@ struct OrganizeView: View {
                 Picker("Ranger", selection: $folder) {
                     ForEach(app.library.folders, id: \.self) { Text($0.lastPathComponent).tag($0) }
                 }
-                Note((folder.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath)
+                Note("\((folder.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath)")
             }
             Section("Rangement") { LayoutPicker(pattern: $pattern) }
             Section {
                 Toggle("Ranger aussi les morceaux incomplets", isOn: $movesIncomplete)
             } footer: {
-                Note(incompleteNote)
+                Note("\(incompleteNote)")
             }
             Section {} footer: {
                 Note("Seuls les morceaux bougent. Les images, textes et playlists M3U posés à côté restent en place, avec leur dossier.")
@@ -86,11 +86,11 @@ struct OrganizeView: View {
 
     private var incompleteNote: String {
         let count = plan?.incomplete ?? 0
-        if count == 0 { return "Aucun morceau de ce dossier n’a de tag manquant pour ce modèle." }
-        let subject = "\(Formats.tracks(count)) sans artiste, album ou titre"
+        if count == 0 { return String(localized: "Aucun morceau de ce dossier n’a de tag manquant pour ce modèle.") }
+        let subject = String(localized: "\(Formats.tracks(count)) sans artiste, album ou titre")
         return movesIncomplete
-            ? "\(subject) : ils iront dans « Artiste inconnu » ou « Album inconnu »."
-            : "\(subject) : ils restent où ils sont. La rubrique « À compléter » aide à les corriger."
+            ? String(localized: "\(subject) : ils iront dans « Artiste inconnu » ou « Album inconnu ».")
+            : String(localized: "\(subject) : ils restent où ils sont. La rubrique « À compléter » aide à les corriger.")
     }
 
     @ViewBuilder private var preview: some View {

@@ -29,17 +29,17 @@ struct AssistantSettings: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Claude Code") { CopyButton(title: "Copier la commande", text: setup.claudeCodeCommand) }
-                LabeledContent("Claude, Cursor et autres apps") { CopyButton(title: "Copier la configuration", text: setup.configuration) }
+                LabeledContent("Claude Code") { CopyButton(title: String(localized: "Copier la commande"), text: setup.claudeCodeCommand) }
+                LabeledContent("Claude, Cursor et autres apps") { CopyButton(title: String(localized: "Copier la configuration"), text: setup.configuration) }
             } header: {
                 Text("Un assistant IA peut chercher dans ta bibliothèque et corriger tes tags.")
             } footer: {
                 HStack(alignment: .top) {
                     Text(
                         setup.isTemporary
-                            ? "Place d’abord Sillon dans le dossier Applications, puis rouvre-le : son emplacement actuel est provisoire."
-                            : "Colle la commande dans le Terminal, ou la configuration dans les réglages MCP de l’app. "
-                                + "L’assistant ne touche qu’aux morceaux de ta bibliothèque."
+                            ? String(localized: "Place d’abord Sillon dans le dossier Applications, puis rouvre-le : son emplacement actuel est provisoire.")
+                            : String(localized: "Colle la commande dans le Terminal, ou la configuration dans les réglages MCP de l’app. ")
+                                + String(localized: "L’assistant ne touche qu’aux morceaux de ta bibliothèque.")
                     )
                     Spacer()
                     GuideLink(.assistant)
@@ -57,7 +57,7 @@ private struct CopyButton: View {
     @State private var isCopied = false
 
     var body: some View {
-        Button(isCopied ? "Copié" : title, systemImage: isCopied ? "checkmark" : "doc.on.doc") {
+        Button(isCopied ? String(localized: "Copié") : title, systemImage: isCopied ? "checkmark" : "doc.on.doc") {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
             isCopied = true
