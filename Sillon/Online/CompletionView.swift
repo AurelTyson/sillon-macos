@@ -193,24 +193,7 @@ private struct ReleaseHeader: View {
                 Text(release.album.title).font(.title2.bold()).lineLimit(2)
                 Text([release.album.artist, release.originalDate, release.genre].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
-                HStack {
-                    Picker("Remplir", selection: $completion.replaces) {
-                        Text("Ce qui manque").tag(false)
-                        Text("Tout, en remplaçant").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
-                    Menu("Champs") {
-                        ForEach(AlbumCompletion.Part.allCases) { part in
-                            Toggle(part.label, isOn: Binding(
-                                get: { completion.parts.contains(part) },
-                                set: { if $0 { completion.parts.insert(part) } else { completion.parts.remove(part) } }
-                            ))
-                        }
-                    }
-                    .fixedSize()
-                }
+                FillControls(replaces: $completion.replaces, parts: $completion.parts)
             }
             Spacer(minLength: 0)
         }

@@ -138,6 +138,22 @@ L’option **Écrire aussitôt dans les fichiers** enregistre sans attendre ⌘S
 
 Sillon n’envoie que l’artiste, l’album et le nombre de morceaux, à l’ouverture de cette fenêtre puis à chaque recherche. Les pochettes viennent de Cover Art Archive.
 
+### Reconnaître un morceau au son
+
+⇧⌘K fait écouter les morceaux sélectionnés à Shazam. C’est utile quand un fichier s’appelle « Piste 01 » et n’a aucun tag.
+
+1. Sélectionne un ou plusieurs morceaux. L’écoute commence dès l’ouverture de la fenêtre.
+2. À droite de chaque morceau, lis ce que Shazam a reconnu.
+3. Vérifie ce qui change, et décoche ce que tu ne veux pas.
+4. Applique. Rien n’est écrit avant ⌘S, et ⌘Z annule.
+
+- Shazam dit quel est le morceau. Le titre, l’artiste, l’album, le numéro et la date viennent ensuite de MusicBrainz.
+- Si MusicBrainz ne connaît pas le morceau, le nom donné par Shazam reste affiché : recopie-le toi-même.
+- Un morceau paraît souvent sur plusieurs disques. Sillon propose l’album d’origine plutôt qu’une compilation, sauf si le tag Album en nomme déjà un.
+- Pour la pochette et le genre, applique, puis complète l’album avec ⇧⌘I.
+
+Le son ne quitte pas ton Mac : Shazam ne reçoit qu’une empreinte de courts extraits. MusicBrainz reçoit le code ISRC du morceau reconnu, ou son titre et son artiste.
+
 ## Modèles de noms
 
 Un modèle décrit un nom de fichier avec des jetons entre accolades. `{piste} - {artiste} - {titre}` correspond à « 1 - Les Marées - Le Phare ».
@@ -343,6 +359,7 @@ Les tags sont dans tes fichiers : une sauvegarde de ton dossier de musique les c
 | ⌘R | Relire les fichiers et les dossiers suivis |
 | ⌘B | Traiter par lot |
 | ⇧⌘I | Compléter depuis Internet |
+| ⇧⌘K | Reconnaître avec Shazam |
 | ⇧⌘C, ⇧⌘V | Copier et coller les tags |
 | ⌃⌘0 à ⌃⌘5 | Noter |
 | ⌘N, ⇧⌘N, ⌥⌘N | Nouvelle playlist : vide, avec la sélection, intelligente |

@@ -28,7 +28,7 @@ enum CaptureScenario {
         }
         browser.update()
         prepare(scenario, app)
-        try? await Task.sleep(for: .seconds(scenario == "internet-vrai" ? 14 : 2.5))
+        try? await Task.sleep(for: .seconds(scenario.hasSuffix("-vrai") ? 40 : 2.5))
         await visit(scenario, app)
         if scenario.hasSuffix("-fini") {
             pressReturn()
@@ -137,8 +137,13 @@ enum CaptureScenario {
             let album = ids(library) { $0.fileName.contains("Paul Verneuil") }
             library.edit(album, named: "Essai") { $0[.album] = "Contre-jour" }
             app.showCompletion(album)
-        // Le vrai service, pour les fichiers donnés par `-demo`.
+        case "shazam":
+            let tracks = ids(library) { $0.fileName.contains("Paul Verneuil") }
+            library.edit(tracks, named: "Essai") { $0 = AudioTags() }
+            app.showRecognition(tracks)
+        // Les vrais services, pour les fichiers donnés par `-demo`.
         case "internet-vrai": app.showCompletion(library.tracks.map(\.id))
+        case "shazam-vrai": app.showRecognition(library.tracks.map(\.id))
         case "ranger", "ranger-fini": app.showOrganize()
         case "baladeur", "baladeur-fini":
             app.showDevice()
@@ -153,11 +158,41 @@ enum CaptureScenario {
         }
     }
 
+    /// Répond à la place de Shazam : un morceau par fichier, d'après son nom, et un inconnu.
+    nonisolated static var demoSongs: TrackRecognition.Listen? {
+        guard UserDefaults.standard.string(forKey: "scenario") == "shazam" else { return nil }
+        return { file in
+            let title = demoTitles.first { file.lastPathComponent.localizedStandardContains($0) } ?? ""
+            guard title != "Aux abris" else { return nil }
+            return HeardSong(title: title, artist: "Paul Verneuil", isrc: "FR\(demoTitles.firstIndex(of: title) ?? 0)", link: URL(string: "https://music.apple.com"))
+        }
+    }
+
+    private nonisolated static let demoTitles = ["Demain matin", "La Gare", "Rien ne presse", "Aux abris", "Contre-jour"]
+
+    private nonisolated static func demoRecording(_ request: URLRequest) -> Data {
+        let query = request.url?.query(percentEncoded: false) ?? ""
+        let index = demoTitles.indices.first { query.contains("FR\($0)") } ?? 0
+        return Data("""
+            {"recordings": [{"title": "\(demoTitles[index])", "artist-credit": [{"name": "Paul Verneuil"}], "isrcs": ["FR\(index)"], \
+            "releases": [{"title": "Contre-jour", "status": "Official", "date": "2012-10-05", "track-count": 5, \
+            "release-group": {"primary-type": "Album"}, "media": [{"position": 1, "track-count": 5, "track-offset": \(index)}]}]}]}
+            """.utf8)
+    }
+
+    private nonisolated static func accepted(_ request: URLRequest) -> URLResponse {
+        HTTPURLResponse(url: request.url ?? URL(filePath: "/"), statusCode: 200, httpVersion: nil, headerFields: nil) ?? URLResponse()
+    }
+
     /// Répond à la place de MusicBrainz pour l'album inventé de la discothèque de démonstration.
     nonisolated static var demoCatalog: AlbumCatalog? {
-        guard UserDefaults.standard.string(forKey: "scenario") == "internet" else { return nil }
+        let scenario = UserDefaults.standard.string(forKey: "scenario")
+        if scenario == "shazam" {
+            return AlbumCatalog(pause: .zero) { request in (demoRecording(request), accepted(request)) }
+        }
+        guard scenario == "internet" else { return nil }
         let artist = #""artist-credit": [{"name": "Paul Verneuil"}]"#
-        let tracks = ["Demain matin", "La Gare", "Rien ne presse", "Aux abris", "Contre-jour"].enumerated().map { index, title in
+        let tracks = demoTitles.enumerated().map { index, title in
             #"{"id": "t\#(index)", "position": \#(index + 1), "title": "\#(title)", \#(artist)}"#
         }.joined(separator: ", ")
         let release = """
@@ -172,7 +207,7 @@ enum CaptureScenario {
         return AlbumCatalog(pause: .zero) { request in
             let url = request.url?.absoluteString ?? ""
             let body = url.contains("front-") ? cover : Data((url.contains("release?") ? #"{"releases": [\#(editions.joined(separator: ", "))]}"# : release).utf8)
-            return (body, HTTPURLResponse(url: request.url ?? URL(filePath: "/"), statusCode: 200, httpVersion: nil, headerFields: nil) ?? URLResponse())
+            return (body, accepted(request))
         }
     }
 

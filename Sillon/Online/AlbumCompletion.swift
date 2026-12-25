@@ -156,9 +156,7 @@ final class AlbumCompletion {
     }
 
     private func fill(_ tags: inout AudioTags, with track: OnlineRelease.Track, of release: OnlineRelease) {
-        func set(_ field: TagField, _ value: String) {
-            if !value.isEmpty, replaces || tags[field].isEmpty || Placeholder.matches(tags[field]) { tags[field] = value }
-        }
+        func set(_ field: TagField, _ value: String) { tags.fill(field, value, replacing: replaces) }
         if parts.contains(.titles) { set(.title, track.title) }
         if parts.contains(.artists) {
             set(.artist, track.artist)

@@ -50,6 +50,7 @@ struct MainView: View {
             case .organize(let folder): OrganizeView(folder: folder).environment(app)
             case .device: DeviceView().environment(app)
             case .complete(let tracks): CompletionView(tracks: tracks).environment(app)
+            case .recognize(let tracks): RecognitionView(tracks: tracks).environment(app)
             case .tutorial: TutorialView().environment(app)
             }
         }

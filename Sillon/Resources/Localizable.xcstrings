@@ -2104,6 +2104,16 @@
         }
       }
     },
+    "Changer ce morceau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change this track"
+          }
+        }
+      }
+    },
     "Changer la casse" : {
       "localizations" : {
         "en" : {
@@ -3204,6 +3214,26 @@
         }
       }
     },
+    "Écoute en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening"
+          }
+        }
+      }
+    },
+    "Écouter sur Apple Music" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen on Apple Music"
+          }
+        }
+      }
+    },
     "Écrire aussitôt dans les fichiers" : {
       "localizations" : {
         "en" : {
@@ -3280,6 +3310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "as AAC"
+          }
+        }
+      }
+    },
+    "En attente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
           }
         }
       }
@@ -3822,6 +3862,16 @@
         }
       }
     },
+    "Inconnu de Shazam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown to Shazam"
+          }
+        }
+      }
+    },
     "Inspecteur" : {
       "localizations" : {
         "en" : {
@@ -4134,6 +4184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The service answered with an error (%lld)."
+          }
+        }
+      }
+    },
+    "Le son de ce fichier est illisible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file’s audio can’t be read."
           }
         }
       }
@@ -4644,6 +4704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MusicBrainz is very busy right now. Try again in a minute."
+          }
+        }
+      }
+    },
+    "MusicBrainz ne connaît pas ce morceau : recopie toi-même ce qui te sert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MusicBrainz doesn’t know this track: copy what you need by hand."
           }
         }
       }
@@ -5560,6 +5630,42 @@
         }
       }
     },
+    "Reconnaître avec Shazam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognize with Shazam"
+          }
+        }
+      }
+    },
+    "Reconnaître avec Shazam…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognize with Shazam…"
+          }
+        }
+      }
+    },
+    "Reconnus : %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reconnus : %1$lld sur %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognized: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Réduire les pochettes" : {
       "localizations" : {
         "en" : {
@@ -5776,6 +5882,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "Reprendre l’écoute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Listening"
           }
         }
       }
@@ -6086,6 +6202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only the tracks move. Images, text files and M3U playlists next to them stay in place, with their folder."
+          }
+        }
+      }
+    },
+    "Shazam n’a pas répondu. Réessaie dans un moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shazam didn’t answer. Try again in a moment."
           }
         }
       }
@@ -6749,6 +6875,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sort Title"
+          }
+        }
+      }
+    },
+    "Trop court pour être reconnu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too short to be recognized."
           }
         }
       }

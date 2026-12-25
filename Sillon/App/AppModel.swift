@@ -15,6 +15,7 @@ final class AppModel {
         case organize(URL)
         case device
         case complete([Track])
+        case recognize([Track])
         case tutorial
 
         var id: String {
@@ -25,6 +26,7 @@ final class AppModel {
             case .organize: "organize"
             case .device: "device"
             case .complete: "complete"
+            case .recognize: "recognize"
             case .tutorial: "tutorial"
             }
         }
@@ -149,10 +151,20 @@ final class AppModel {
 
     /// Cherche en ligne ce qui manque aux morceaux donnés, ou à la sélection.
     func showCompletion(_ ids: [UUID]? = nil) {
-        library.endTyping()
-        // Un fichier absent n'a plus de tags à compléter.
-        let tracks = library.tracks(ids ?? browser.targetIDs).filter { $0.problem == nil }
+        let tracks = presentTracks(ids)
         if !tracks.isEmpty { sheet = .complete(tracks) }
+    }
+
+    /// Fait reconnaître à Shazam les morceaux donnés, ou la sélection.
+    func showRecognition(_ ids: [UUID]? = nil) {
+        let tracks = presentTracks(ids)
+        if !tracks.isEmpty { sheet = .recognize(tracks) }
+    }
+
+    /// Les morceaux donnés, ou la sélection, sans ceux dont le fichier est absent : ils n'ont plus de tags à compléter.
+    private func presentTracks(_ ids: [UUID]?) -> [Track] {
+        library.endTyping()
+        return library.tracks(ids ?? browser.targetIDs).filter { $0.problem == nil }
     }
 
     func showOrganize(_ folder: URL? = nil) {

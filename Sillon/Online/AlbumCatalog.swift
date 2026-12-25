@@ -1,7 +1,8 @@
 import Foundation
 
 /// Cherche des albums sur MusicBrainz et leur pochette sur Cover Art Archive, deux services libres et sans compte.
-/// Rien ne part sans qu'on l'ait demandé, et seulement ce qu'on cherche : un artiste, un album et son nombre de morceaux.
+/// Rien ne part sans qu'on l'ait demandé, et seulement ce qu'on cherche : un artiste, un album et son nombre de morceaux,
+/// ou un morceau reconnu par Shazam.
 actor AlbumCatalog {
     typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
@@ -24,6 +25,7 @@ actor AlbumCatalog {
     static let shared = AlbumCatalog()
     #endif
 
+    private static let attempts = 12
     private let fetch: Fetch
     private let pause: Duration
     private var nextSlot = ContinuousClock.now
@@ -36,15 +38,29 @@ actor AlbumCatalog {
 
     /// Les éditions qui correspondent, la plus vraisemblable d'abord.
     func search(artist: String, album: String, trackCount: Int) async throws -> [OnlineAlbum] {
-        let criteria = [("release", album), ("artist", artist)].compactMap { field, text -> String? in
-            let words = Self.escaped(text)
-            return words.isEmpty ? nil : "+\(field):(\(words))"
-        }
+        let criteria = Self.criteria([("release", album), ("artist", artist)])
         guard !criteria.isEmpty else { throw Failure.emptySearch }
         // Sans « + », ces critères ne font que remonter les éditions qui les remplissent.
         let query = (criteria + ["tracks:\(trackCount)", "status:official"]).joined(separator: " ")
         let data = try await musicBrainz("release", [URLQueryItem(name: "query", value: query), URLQueryItem(name: "limit", value: "40")])
         return Self.ranked(try JSONDecoder().decode(MusicBrainz.Search.self, from: data).releases.map(OnlineAlbum.init), trackCount: trackCount)
+    }
+
+    /// Le morceau que Shazam a entendu : d'après son code ISRC, ou à défaut son titre et son artiste.
+    func song(_ heard: HeardSong, duration: Double, knownAlbum: String) async throws -> OnlineSong? {
+        let isrc = heard.isrc.uppercased().filter { $0.isLetter || $0.isNumber }
+        if !isrc.isEmpty, let recording = try await recordings("isrc:\(isrc)").first {
+            return OnlineSong(recording, isrc: isrc, knownAlbum: knownAlbum)
+        }
+        let criteria = Self.criteria([("recording", heard.title), ("artist", heard.artist)])
+        guard criteria.count == 2 else { return nil }
+        return OnlineSong.best(of: try await recordings(criteria.joined(separator: " ")), for: heard, duration: duration)
+            .map { OnlineSong($0, isrc: isrc, knownAlbum: knownAlbum) }
+    }
+
+    private func recordings(_ query: String) async throws -> [MusicBrainz.Recording] {
+        let data = try await musicBrainz("recording", [URLQueryItem(name: "query", value: query), URLQueryItem(name: "limit", value: "25")])
+        return try JSONDecoder().decode(MusicBrainz.RecordingSearch.self, from: data).recordings
     }
 
     func release(_ id: String) async throws -> OnlineRelease {
@@ -79,15 +95,15 @@ actor AlbumCatalog {
         // `URLComponents` laisse les « + », que le serveur lirait comme des espaces.
         components.percentEncodedQuery = components.percentEncodedQuery?.replacing("+", with: "%2B")
         guard let url = components.url else { throw Failure.emptySearch }
-        for attempt in 1...4 {
+        for _ in 1...Self.attempts {
             // Chacun prend la place suivante avant d'attendre : deux recherches lancées ensemble restent espacées.
             let slot = max(.now, nextSlot)
-            nextSlot = slot + pause * attempt
+            nextSlot = slot + pause
             try await Task.sleep(until: slot)
             let (data, status) = try await send(url)
             switch status {
             case 200: return data
-            // Le service refuse par moments, même à un rythme raisonnable.
+            // Saturé, le service refuse au hasard, quel que soit notre rythme : ralentir n'y ferait rien.
             case 429, 503: continue
             default: throw Failure.unexpected(status)
             }
@@ -109,6 +125,13 @@ actor AlbumCatalog {
     }
 
     // MARK: - Recherche
+
+    private nonisolated static func criteria(_ fields: [(name: String, text: String)]) -> [String] {
+        fields.compactMap { field in
+            let words = escaped(field.text)
+            return words.isEmpty ? nil : "+\(field.name):(\(words))"
+        }
+    }
 
     /// Neutralise ce que le langage de recherche prendrait pour des ordres. Les minuscules désarment AND, OR et NOT.
     nonisolated static func escaped(_ text: String) -> String {

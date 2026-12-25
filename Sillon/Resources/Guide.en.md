@@ -138,6 +138,22 @@ The **Write to the files right away** option saves without waiting for ⌘S.
 
 Sillon only sends the artist, the album and the number of tracks, when this window opens and then with each search. Artwork comes from the Cover Art Archive.
 
+### Recognizing a track by its sound
+
+⇧⌘K has Shazam listen to the selected tracks. It helps when a file is called “Track 01” and has no tags at all.
+
+1. Select one or more tracks. Listening starts as soon as the window opens.
+2. To the right of each track, read what Shazam recognized.
+3. Check what changes, and uncheck what you don’t want.
+4. Apply. Nothing is written before ⌘S, and ⌘Z undoes.
+
+- Shazam tells which track it is. The title, artist, album, number and date then come from MusicBrainz.
+- If MusicBrainz doesn’t know the track, the name given by Shazam stays on screen: copy it by hand.
+- A track is often released on several albums. Sillon suggests the original album rather than a compilation, unless the Album tag already names one.
+- For the artwork and genre, apply, then complete the album with ⇧⌘I.
+
+The audio never leaves your Mac: Shazam only receives a fingerprint of short excerpts. MusicBrainz receives the recognized track’s ISRC code, or its title and artist.
+
 ## Name Patterns
 
 A pattern describes a file name with tokens in braces. `{track} - {artist} - {title}` matches “1 - Les Marées - Le Phare”.
@@ -343,6 +359,7 @@ Tags are in your files: a backup of your music folder includes them. Playlists a
 | ⌘R | Read the files and watched folders again |
 | ⌘B | Batch edit |
 | ⇧⌘I | Complete from the Internet |
+| ⇧⌘K | Recognize with Shazam |
 | ⇧⌘C, ⇧⌘V | Copy and paste tags |
 | ⌃⌘0 to ⌃⌘5 | Rate |
 | ⌘N, ⇧⌘N, ⌥⌘N | New playlist: empty, from the selection, smart |

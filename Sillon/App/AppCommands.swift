@@ -70,6 +70,8 @@ struct AppCommands: Commands {
             Button("Traitement par lot…") { app.showBatch() }.keyboardShortcut("b").disabled(app.browser.targetIDs.isEmpty)
             Button("Compléter depuis Internet…") { app.showCompletion() }
                 .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(app.browser.targetIDs.isEmpty)
+            Button("Reconnaître avec Shazam…") { app.showRecognition() }
+                .keyboardShortcut("k", modifiers: [.command, .shift]).disabled(app.browser.targetIDs.isEmpty)
             Button("Renommer les fichiers…") { app.showBatch([.rename(pattern: NamePattern.standard)]) }
                 .disabled(app.browser.targetIDs.isEmpty)
             Menu("Note") {

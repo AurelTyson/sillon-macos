@@ -48,8 +48,11 @@ Il ne renomme pas : l'app prendrait le fichier pour un nouveau morceau et les pl
 
 **Anglais (1.3.0).** Le français reste la langue du code, et les textes français servent de clés : on lit l'interface dans le code. Un seul catalogue, dans l'app : le moteur y cherche ses textes par `Bundle.main`, et reste en français quand il n'y en a pas, comme dans `tagtool`. Un Mac réglé dans une troisième langue affiche l'anglais (`DEVELOPMENT_LANGUAGE`). Les jetons des modèles de noms existent dans les deux langues et se lisent dans les deux, pour qu'un modèle gardé survive à un changement de langue. Des tests refusent un texte sans traduction et comparent les deux guides bloc par bloc.
 
+**Reconnaître avec Shazam (1.4.0).** Shazam identifie, MusicBrainz remplit. La licence d'Apple (§ 3.3.6 E) interdit de copier ce que rend ShazamKit et demande un lien vers Apple Music là où on l'affiche : aucun tag ne vient donc de Shazam, et le lien accompagne chaque résultat. Le code ISRC fait le pont entre les deux ; sans lui, le titre et l'artiste. Un même enregistrement figure sur des dizaines de disques : l'album déjà écrit dans les tags l'emporte, puis l'album d'origine, puis le single, et les compilations en dernier.
+
+Le service ShazamKit s'active sur l'identifiant de l'app, dans le portail développeur. On lit qu'une app Developer ID doit aussi embarquer un profil : mesuré, il ne change rien (7 demandes acceptées sur 12 sans, 6 avec, le jour de l'activation). Apple refusait encore au hasard une demande sur deux, et MusicBrainz, saturé, deux sur trois : les deux se réessaient, à rythme constant.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
-- Reconnaître un morceau au son avec ShazamKit : il faut d'abord activer le service sur l'identifiant de l'app, dans le portail développeur d'Apple.
 
