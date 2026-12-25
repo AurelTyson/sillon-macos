@@ -24,7 +24,8 @@ struct AppCommands: Commands {
         }
         CommandGroup(replacing: .saveItem) {
             Button("Enregistrer les modifications") { Task { await app.library.save() } }
-                .keyboardShortcut("s").disabled(app.library.dirtyCount == 0)
+                // Le didacticiel fait essayer ⌘S : il ne doit pas écrire les vrais fichiers.
+                .keyboardShortcut("s").disabled(app.library.dirtyCount == 0 || app.isTutorialOpen)
             Button("Annuler les modifications de la sélection") { app.library.revert(app.browser.selectedIDs) }
                 .disabled(!app.browser.selectedTracks.contains(where: \.isDirty))
             Divider()

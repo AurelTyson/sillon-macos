@@ -82,18 +82,17 @@ struct GuideTests {
 @MainActor
 @Suite("Didacticiel")
 struct TutorialTests {
-    private func isTutorial(_ sheet: AppModel.Sheet?) -> Bool { if case .tutorial = sheet { true } else { false } }
-
     @Test("Il s'ouvre au premier lancement, et plus jamais ensuite")
     func showsOnce() async throws {
         let shelf = try Shelf()
         let folder = shelf.root.appending(path: "Neuve")
         let app = AppModel(folder: folder)
         await app.start()
-        #expect(isTutorial(app.sheet))
+        #expect(app.isTutorialOpen)
 
         // Fermer puis rouvrir la fenêtre ne le ramène pas.
         app.sheet = nil
+        #expect(!app.isTutorialOpen)
         await app.start()
         #expect(app.sheet == nil)
 

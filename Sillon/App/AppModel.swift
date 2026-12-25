@@ -47,6 +47,8 @@ final class AppModel {
     private(set) var clipboard: AudioTags?
     @ObservationIgnored private var hasStarted = false
 
+    var isTutorialOpen: Bool { if case .tutorial = sheet { true } else { false } }
+
     init(folder: URL = UserDefaults.standard.string(forKey: "libraryFolder").map { URL(filePath: $0) } ?? LibraryStorage.defaultFolder) {
         library = Library(folder: folder)
         browser = Browser(library: library)
