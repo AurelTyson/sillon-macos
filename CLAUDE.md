@@ -22,6 +22,7 @@ App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum
 - Sur un support amovible, ne toucher qu'à ce que le carnet dit copié par Sillon, et passer par `FileStream` : il retire les « ._ » que macOS sème sur les disques FAT.
 - Le serveur MCP n'écrit jamais `library.json`, refuse tout fichier hors de la bibliothèque, et rend un aperçu tant que `apply` n'est pas vrai. Avec `--mcp`, rien d'autre que le protocole ne va sur la sortie standard.
 - Ce qui change pour l'utilisateur change aussi dans `Guide.md`. Un nouveau chapitre s'ajoute à `GuideTopic`.
+- Un paquet ajouté ou mis à jour : relancer `scripts/licenses.sh`, qui rassemble les licences montrées dans « À propos de Sillon ».
 - La clé privée Sparkle est dans le trousseau, compte `sillon`. Elle n'entre jamais dans le dépôt.
 
 ## Vérifier
