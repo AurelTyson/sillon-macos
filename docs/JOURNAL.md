@@ -16,7 +16,8 @@
 
 **Icône.** Format Icon Composer (`AppIcon.icon`) : deux dessins SVG et un fond, macOS ajoute le relief.
 
+**Publication.** Dépôt public et première version sur GitHub le jour même, sans certificat Developer ID : l'app s'ouvre sans avertissement sur le Mac qui l'a compilée, macOS la bloque ailleurs.
+
 ### Reste à faire
 
 - Certificat Developer ID et notarisation, pour distribuer l'app.
-- Dépôt GitHub public, pour que les mises à jour répondent.
