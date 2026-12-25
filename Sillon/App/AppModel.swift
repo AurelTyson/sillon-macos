@@ -12,12 +12,16 @@ final class AppModel {
         case batch([UUID], [BatchOperation])
         case export([ExportItem])
         case smartPlaylist(SmartPlaylist)
+        case organize(URL)
+        case device
 
         var id: String {
             switch self {
             case .batch: "batch"
             case .export: "export"
             case .smartPlaylist(let list): list.id.uuidString
+            case .organize: "organize"
+            case .device: "device"
             }
         }
     }
@@ -26,6 +30,7 @@ final class AppModel {
     let browser: Browser
     let player: Player
     let updater = Updater()
+    let device = DeviceSync()
 
     var sheet: Sheet?
     var showsInspector = UserDefaults.standard.object(forKey: "showsInspector") as? Bool ?? true {
@@ -109,6 +114,16 @@ final class AppModel {
         library.endTyping()
         let ids = browser.targetIDs
         if !ids.isEmpty { sheet = .batch(ids, operations) }
+    }
+
+    func showOrganize(_ folder: URL? = nil) {
+        library.endTyping()
+        if let folder = folder ?? library.folders.first { sheet = .organize(folder) }
+    }
+
+    func showDevice() {
+        library.endTyping()
+        if !library.tracks.isEmpty { sheet = .device }
     }
 
     func showExport() {

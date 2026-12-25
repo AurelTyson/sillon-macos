@@ -109,18 +109,6 @@ struct StepEditor: View {
     }
 }
 
-private struct Note: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
-}
-
-private struct Warning: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-    var body: some View { Label(text, systemImage: "exclamationmark.triangle.fill").font(.caption).symbolRenderingMode(.multicolor) }
-}
-
 private struct FieldPicker: View {
     let label: String
     @Binding var field: TagField
@@ -170,36 +158,6 @@ private struct FieldsMenu: View {
 }
 
 /// Texte avec des jetons comme `{artiste}`, qu'un menu insère à la fin.
-private struct PatternField: View {
-    @Binding var text: String
-    let prompt: String
-    var offersFileName = false
-    var offersSkip = false
-
-    private static let common: [TagField] = [.title, .artist, .albumArtist, .album, .trackNumber, .discNumber, .genre, .bpm, .initialKey]
-
-    var body: some View {
-        HStack {
-            TextField(prompt, text: $text)
-            Menu("Jetons") {
-                ForEach(Self.common) { token($0.label, $0.token) }
-                token("Année", NamePattern.yearToken)
-                if offersFileName { token("Nom du fichier", NamePattern.fileNameToken) }
-                if offersSkip { token("Partie à ignorer", NamePattern.skipToken) }
-                Menu("Autres") {
-                    ForEach(TagField.allCases.filter { !Self.common.contains($0) }) { token($0.label, $0.token) }
-                }
-            }
-            .fixedSize()
-        }
-        let unknown = NamePattern(text).unknownTokens
-        if !unknown.isEmpty { Warning("Jeton inconnu : \(unknown.map { "{\($0)}" }.joined(separator: ", "))") }
-    }
-
-    private func token(_ label: String, _ token: String) -> some View {
-        Button(label) { text += "{\(token)}" }
-    }
-}
 
 private struct CleanupEditor: View {
     @Binding var options: CleanupOptions

@@ -18,6 +18,16 @@
 
 **Publication.** Dépôt public et première version sur GitHub le jour même, sans certificat Developer ID : l'app s'ouvre sans avertissement sur le Mac qui l'a compilée, macOS la bloque ailleurs.
 
+**Ranger passe par l'enregistrement ordinaire.** Le rangement est une modification comme une autre, enregistrée aussitôt : il s'annule comme le reste. Les morceaux sans artiste, album ou titre ne bougent que si on le demande. Seuls les dossiers vidés par le rangement sont supprimés, et `rmdir` refuse de toute façon un dossier qui contient quelque chose.
+
+**Copie sur un baladeur : un carnet sur la carte.** `.sillon.json` note ce que Sillon a copié. Ce qui n'y figure pas appartient à l'utilisateur, et n'est ni remplacé ni supprimé, même quand c'est le même morceau. Le carnet est remplacé d'un seul coup, pour survivre à une carte arrachée.
+
+**Les « ._ » sur les cartes.** Sur un disque FAT, macOS pose un fichier « ._Nom » à côté de chaque fichier et de chaque dossier, et bien des baladeurs les prennent pour des morceaux illisibles. `FileManager` ne les montre pas : il a fallu lire le dossier avec `readdir` pour les voir, puis les retirer. `scripts/test-device.sh` le vérifie sur une image FAT32.
+
+**Pas de conversion audio.** Convertir un FLAC en MP3 demande un encodeur que macOS n'a pas. L'app prévient et propose de ne copier que les MP3.
+
 ### Reste à faire
+
+- Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
 
 - Certificat Developer ID et notarisation, pour distribuer l'app.

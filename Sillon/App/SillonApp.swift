@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !app.device.isCopying || confirmsStoppingCopy() else { return .terminateCancel }
         let library = app.library
         library.endTyping()
         guard library.dirtyCount > 0 else {
@@ -62,6 +63,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
     }
+}
+
+private func confirmsStoppingCopy() -> Bool {
+    let alert = NSAlert()
+    alert.messageText = "Arrêter la copie en cours et quitter ?"
+    alert.informativeText = "Les morceaux déjà copiés restent sur le support. La prochaine copie reprendra la suite."
+    alert.addButton(withTitle: "Continuer la copie")
+    alert.addButton(withTitle: "Arrêter et quitter")
+    return alert.runModal() == .alertSecondButtonReturn
 }
 
 extension ProcessInfo {

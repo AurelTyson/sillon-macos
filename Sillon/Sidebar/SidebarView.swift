@@ -41,6 +41,7 @@ struct SidebarView: View {
                         Label(url.lastPathComponent, systemImage: "folder")
                             .tag(Browser.Section.folder(url))
                             .contextMenu {
+                                Button("Ranger ce dossier…") { app.showOrganize(url) }
                                 Button("Afficher dans le Finder") { NSWorkspace.shared.open(url) }
                                 Button("Ne plus suivre ce dossier") { app.library.removeFolder(url, withTracks: false) }
                                 Button("Retirer le dossier et ses morceaux", role: .destructive) { app.library.removeFolder(url, withTracks: true) }

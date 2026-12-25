@@ -25,12 +25,19 @@ enum CaptureScenario {
             seedPlaylists(library)
         }
         browser.update()
-        prepare(defaults.string(forKey: "scenario") ?? "morceaux", app)
+        let scenario = defaults.string(forKey: "scenario") ?? "morceaux"
+        prepare(scenario, app)
         try? await Task.sleep(for: .seconds(2.5))
+        if scenario.hasSuffix("-fini") {
+            pressReturn()
+            try? await Task.sleep(for: .seconds(4))
+        }
         await capture(to: URL(filePath: output))
         // Quitter pour de vrai essaie aussi la fermeture, sauf quand elle poserait une question.
         app.sheet = nil
         if library.dirtyCount > 0 { exit(0) }
+        // macOS ignore la demande tant qu'une feuille est affichée, même en train de se refermer.
+        for _ in 0..<50 where NSApp.windows.contains(where: { $0.attachedSheet != nil }) { try? await Task.sleep(for: .milliseconds(100)) }
         NSApp.terminate(nil)
     }
 
@@ -41,6 +48,15 @@ enum CaptureScenario {
             guard let method = class_getInstanceMethod(NSWindow.self, NSSelectorFromString(name)) else { continue }
             method_setImplementation(method, imp_implementationWithBlock(always))
         }
+    }
+
+    /// Valide la feuille ouverte, comme le ferait la touche Retour.
+    private static func pressReturn() {
+        guard let sheet = NSApp.windows.compactMap(\.attachedSheet).first, let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: sheet.windowNumber,
+            context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36
+        ) else { return print("Capture : aucune feuille à valider") }
+        if !sheet.performKeyEquivalent(with: event) { print("Capture : la feuille n’a pas pris la touche Retour") }
     }
 
     private static func ids(_ library: Library, _ matches: (TrackRow) -> Bool) -> [UUID] {
@@ -82,6 +98,10 @@ enum CaptureScenario {
             let album = ids(library) { $0.album == "Signal perdu" }
             library.edit(album, named: "Essai") { $0[.genre] = "Post-Rock" }
             browser.selection = Set(album.prefix(1))
+        case "ranger", "ranger-fini": app.showOrganize()
+        case "baladeur", "baladeur-fini":
+            app.showDevice()
+            if let card = defaults.string(forKey: "carte") { app.device.destination = URL(filePath: card, directoryHint: .isDirectory) }
         case "vide": break
         case "reglages":
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView().environment(app)))

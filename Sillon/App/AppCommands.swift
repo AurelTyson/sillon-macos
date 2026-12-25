@@ -17,6 +17,8 @@ struct AppCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.command, .option])
             Divider()
             Button("Ajouter à la bibliothèque…") { app.chooseFiles() }.keyboardShortcut("o")
+            Button("Ranger la bibliothèque…") { app.showOrganize() }
+                .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(app.library.folders.isEmpty)
             Button("Actualiser") { Task { await app.library.refresh() } }.keyboardShortcut("r")
         }
         CommandGroup(replacing: .saveItem) {
@@ -28,6 +30,8 @@ struct AppCommands: Commands {
             Button("Exporter en M3U…") { app.showExport() }.keyboardShortcut("e").disabled(app.browser.targetIDs.isEmpty)
             Button("Exporter toutes les playlists…") { app.exportPlaylists(app.library.playlists.map(\.id)) }
                 .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(app.library.playlists.isEmpty)
+            Button("Copier sur un baladeur…") { app.showDevice() }
+                .keyboardShortcut("d", modifiers: [.command, .shift]).disabled(app.library.tracks.isEmpty)
         }
         CommandGroup(after: .pasteboard) {
             Divider()

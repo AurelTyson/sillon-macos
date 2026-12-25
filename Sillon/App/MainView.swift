@@ -47,6 +47,8 @@ struct MainView: View {
             case .batch(let ids, let operations): BatchView(ids: ids, operations: operations).environment(app)
             case .export(let items): ExportView(items: items).environment(app)
             case .smartPlaylist(let list): SmartPlaylistEditor(list: list).environment(app)
+            case .organize(let folder): OrganizeView(folder: folder).environment(app)
+            case .device: DeviceView().environment(app)
             }
         }
         .sheet(item: $library.report) { ReportView(report: $0) }
@@ -115,6 +117,9 @@ private struct MainToolbar: ToolbarContent {
             Button("Exporter en M3U", systemImage: "square.and.arrow.up") { app.showExport() }
                 .help("Exporter en M3U (⌘E)")
                 .disabled(app.browser.targetIDs.isEmpty)
+            Button("Copier sur un baladeur", systemImage: "sdcard") { app.showDevice() }
+                .help("Copier la bibliothèque sur une carte SD, une clé ou un baladeur (⇧⌘D)")
+                .disabled(app.library.tracks.isEmpty)
         }
         ToolbarSpacer(.fixed)
         ToolbarItem {
