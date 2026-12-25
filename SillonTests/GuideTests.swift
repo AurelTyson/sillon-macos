@@ -56,6 +56,7 @@ struct GuideTests {
         switch block {
         case .heading(let text), .paragraph(let text): [text]
         case .bullets(let items), .steps(let items): items
+        case .code(let text): [AttributedString(text)]
         case .table(let rows): rows.flatMap(\.self)
         }
     }

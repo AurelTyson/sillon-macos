@@ -1,6 +1,14 @@
 import SwiftUI
 
+/// Le même programme sert d'app et, lancé avec `--mcp`, de serveur pour un assistant.
 @main
+enum Launcher {
+    static func main() {
+        if AssistantServer.isRequested { AssistantServer.run() }
+        SillonApp.main()
+    }
+}
+
 struct SillonApp: App {
     static let mainWindowID = "main"
 

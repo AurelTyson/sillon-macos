@@ -195,6 +195,65 @@ La fois suivante, seul ce qui a changé est recopié. Une copie interrompue repr
 
 La copie prend les fichiers tels qu’ils sont sur le disque : enregistre d’abord tes modifications avec ⌘S.
 
+## Avec un assistant IA
+
+Claude, ou un autre assistant, peut chercher dans ta bibliothèque et corriger tes tags à ta place. Tu lui demandes en français, par exemple :
+
+- « Quels albums n’ont pas de genre ? Propose-m’en un pour chacun. »
+- « Remets de l’ordre dans les titres de l’album Marée haute. »
+- « Fais-moi une playlist d’une heure, calme, avec ce que j’ai noté quatre étoiles ou plus. »
+
+Il parle à Sillon par **MCP**, un protocole que comprennent la plupart des assistants. Sillon n’a pas besoin d’être ouvert.
+
+### Le brancher
+
+Place Sillon dans le dossier Applications, ouvre **Sillon › Réglages › Assistant IA**, et copie ce qu’il te faut.
+
+**Claude Code** : colle la commande dans le Terminal.
+
+```bash
+claude mcp add --scope user sillon -- /Applications/Sillon.app/Contents/MacOS/Sillon --mcp
+```
+
+**L’app Claude** : colle la configuration dans le fichier `~/Library/Application Support/Claude/claude_desktop_config.json`, puis quitte et rouvre Claude. Si le fichier contient déjà `mcpServers`, ajoute seulement la partie `sillon`.
+
+```json
+{
+  "mcpServers": {
+    "sillon": {
+      "command": "/Applications/Sillon.app/Contents/MacOS/Sillon",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+**Cursor et les autres** : la même configuration convient. Si l’app demande une commande et ses arguments, donne le chemin ci-dessus et `--mcp`.
+
+### Ce qu’il peut faire
+
+| Outil | Ce qu’il fait |
+| --- | --- |
+| `search_library` | Cherche des morceaux, y compris ceux à qui il manque un tag ou une pochette. |
+| `read_tags` | Lit tous les tags de quelques morceaux. |
+| `list_playlists` | Donne tes playlists. |
+| `edit_tags` | Écrit des tags. |
+| `run_batch` | Enchaîne des étapes, comme [Traiter par lot](#traiter-par-lot). |
+| `create_playlist` | Crée un fichier M3U8 dans un dossier suivi. Dépose-le dans Sillon pour le voir dans la barre latérale. |
+
+### Ce qui protège ta musique
+
+- Il ne voit que les morceaux de ta bibliothèque, et ne peut ni les supprimer, ni les déplacer, ni les renommer.
+- `edit_tags` et `run_batch` rendent un aperçu, sauf si l’assistant demande expressément d’écrire. Sillon lui dit d’attendre ton accord, mais ne peut pas l’y forcer : ne l’autorise pas à utiliser ces deux outils sans te demander.
+- Ce qu’il écrit va droit dans les fichiers : ⌘Z ne l’annule pas. Il reçoit les anciennes valeurs, donc demande-lui de les remettre dans la même conversation.
+- La date de modification des fichiers qu’il corrige change toujours, même si tes réglages demandent de la garder : c’est à elle que Sillon voit ses corrections.
+- Enregistre tes modifications en attente avant de le laisser écrire : dans Sillon, les tiennes l’emportent sur les siennes.
+- Les titres, chemins et tags qu’il lit partent chez le fournisseur de l’assistant, comme le reste de ta conversation.
+
+### S’il ne trouve rien
+
+Ouvre Sillon une fois et ajoute un dossier de musique : l’assistant lit la même bibliothèque. Si macOS demande l’accès à un dossier ou à un disque, c’est au nom de l’assistant, puisque c’est lui qui lance Sillon.
+
 ## Réglages et mises à jour
 
 Tape ⌘, pour ouvrir les réglages.

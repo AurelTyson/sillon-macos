@@ -107,13 +107,13 @@ final class Browser {
         duplicateCount = duplicates.count
 
         if let grouping = section.grouping {
-            groups = Self.groups(all.map(\.row).filter { matchesSearch($0) }, by: grouping)
+            groups = Self.groups(all.map(\.row).filter { $0.matches(search) }, by: grouping)
             rowIDs = []
             selection.formIntersection(groups.flatMap(\.trackIDs))
             return
         }
         groups = []
-        var rows = content(all, duplicates: duplicates).filter { matchesSearch($0) }
+        var rows = content(all, duplicates: duplicates).filter { $0.matches(search) }
         if section == .duplicates {
             rowIDs = rows.map(\.id)
         } else {
@@ -145,16 +145,6 @@ final class Browser {
         case .smartPlaylist(let id):
             guard let list = library.smartPlaylist(id) else { return [] }
             return all.filter { list.matches($0) }.map(\.row)
-        }
-    }
-
-    private func matchesSearch(_ row: TrackRow) -> Bool {
-        let words = search.split(separator: " ")
-        guard !words.isEmpty else { return true }
-        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
-        return words.allSatisfy { word in
-            [row.title, row.artist, row.album, row.albumArtist, row.genre, row.composer, row.fileName, row.comment]
-                .contains { $0.range(of: word, options: options) != nil }
         }
     }
 

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		5A11A0012F00000100C0FFEE /* TagKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5A11A0022F00000100C0FFEE /* TagKit */; };
 		5A11A0032F00000100C0FFEE /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 5A11A0042F00000100C0FFEE /* Sparkle */; };
+		5A11A0052F00000100C0FFEE /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = 5A11A0062F00000100C0FFEE /* MCP */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 			files = (
 				5A11A0012F00000100C0FFEE /* TagKit in Frameworks */,
 				5A11A0032F00000100C0FFEE /* Sparkle in Frameworks */,
+				5A11A0052F00000100C0FFEE /* MCP in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +114,7 @@
 			packageProductDependencies = (
 				5A11A0022F00000100C0FFEE /* TagKit */,
 				5A11A0042F00000100C0FFEE /* Sparkle */,
+				5A11A0062F00000100C0FFEE /* MCP */,
 			);
 			productName = Sillon;
 			productReference = 5A11A0302F00000100C0FFEE /* Sillon.app */;
@@ -165,6 +168,7 @@
 			packageReferences = (
 				5A11A0B02F00000100C0FFEE /* XCLocalSwiftPackageReference "TagKit" */,
 				5A11A0B12F00000100C0FFEE /* XCRemoteSwiftPackageReference "Sparkle" */,
+				5A11A0B22F00000100C0FFEE /* XCRemoteSwiftPackageReference "swift-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A11A0712F00000100C0FFEE /* Products */;
@@ -409,6 +413,14 @@
 				minimumVersion = 2.11.1;
 			};
 		};
+		5A11A0B22F00000100C0FFEE /* XCRemoteSwiftPackageReference "swift-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/modelcontextprotocol/swift-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -420,6 +432,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5A11A0B12F00000100C0FFEE /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		5A11A0062F00000100C0FFEE /* MCP */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A11A0B22F00000100C0FFEE /* XCRemoteSwiftPackageReference "swift-sdk" */;
+			productName = MCP;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

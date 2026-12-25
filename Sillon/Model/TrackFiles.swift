@@ -41,7 +41,9 @@ nonisolated enum TrackFiles {
     }
 
     /// Trie ce qu'on dépose : morceaux, playlists, et dossiers avec les morceaux qu'ils contiennent.
-    @concurrent static func scan(_ urls: [URL]) async -> Scan {
+    @concurrent static func scan(_ urls: [URL]) async -> Scan { scanNow(urls) }
+
+    static func scanNow(_ urls: [URL]) -> Scan {
         var scan = Scan()
         func sort(_ url: URL) {
             if TagFile.isSupported(url) { scan.audio.append(url.standardizedFileURL) }

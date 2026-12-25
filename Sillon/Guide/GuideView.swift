@@ -84,6 +84,13 @@ private struct BlockView: View {
             ItemList(items: items) { _ in "•" }
         case .steps(let items):
             ItemList(items: items) { "\($0 + 1)." }
+        case .code(let text):
+            Text(text)
+                .font(.callout.monospaced())
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.background.secondary, in: .rect(cornerRadius: 10))
         case .table(let rows):
             GuideTable(rows: rows)
         }

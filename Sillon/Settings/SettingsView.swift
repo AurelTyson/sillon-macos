@@ -2,10 +2,15 @@ import SwiftUI
 import TagKit
 
 struct SettingsView: View {
+    private enum Pane: String { case writing, assistant, updates }
+
+    @AppStorage("ongletReglages") private var pane = Pane.writing
+
     var body: some View {
-        TabView {
-            Tab("Écriture", systemImage: "square.and.pencil") { WritingSettings() }
-            Tab("Mises à jour", systemImage: "arrow.down.circle") { UpdateSettings() }
+        TabView(selection: $pane) {
+            Tab("Écriture", systemImage: "square.and.pencil", value: .writing) { WritingSettings() }
+            Tab("Assistant IA", systemImage: "sparkles", value: .assistant) { AssistantSettings() }
+            Tab("Mises à jour", systemImage: "arrow.down.circle", value: .updates) { UpdateSettings() }
         }
         .frame(width: 520, height: 300)
         .scenePadding()

@@ -34,6 +34,12 @@
 
 Un panneau d'ouverture ne se lance ni pendant `onDismiss` (la feuille reste figée derrière) ni dans une `Task` (le fil principal reste bloqué) : il attend le tour suivant de la boucle d'événements.
 
+**Serveur MCP (1.2.0).** Bâti sur le SDK Swift officiel, sorti en 1.0 le 16 décembre 2026. C'est l'app elle-même, lancée avec `--mcp` : pas de second programme à signer ni à mettre à jour, et les réglages d'écriture valent aussi pour l'assistant. Il lit `library.json` sans jamais l'écrire, car l'app peut être ouverte au même moment ; elle voit ensuite les fichiers changés comme après n'importe quelle autre app. Pour cela, il change toujours la date des fichiers, même quand le réglage demande de la garder.
+
+Le prix est le poids du SDK et de ses dépendances : le téléchargement passe d'environ 5,5 à 12 Mo.
+
+Il ne renomme pas : l'app prendrait le fichier pour un nouveau morceau et les playlists le perdraient. Il ne crée pas non plus de playlist dans la barre latérale, seulement un fichier M3U8.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.

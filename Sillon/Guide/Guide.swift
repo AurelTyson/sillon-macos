@@ -12,6 +12,7 @@ nonisolated enum GuideTopic: String, CaseIterable, Identifiable, Sendable {
     case export = "Exporter en M3U"
     case organize = "Ranger les dossiers"
     case device = "Copier sur un baladeur"
+    case assistant = "Avec un assistant IA"
     case settings = "Réglages et mises à jour"
     case trouble = "En cas de souci"
     case shortcuts = "Raccourcis"
@@ -30,6 +31,7 @@ nonisolated enum GuideTopic: String, CaseIterable, Identifiable, Sendable {
         case .export: "square.and.arrow.up"
         case .organize: "folder"
         case .device: "sdcard"
+        case .assistant: "sparkles"
         case .settings: "gearshape"
         case .trouble: "lifepreserver"
         case .shortcuts: "command"
@@ -47,13 +49,14 @@ nonisolated enum GuideTopic: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Le guide, lu dans `Guide.md`. Il comprend la partie de Markdown dont le fichier se sert :
-/// titres, paragraphes, listes et tableaux, avec le gras, le code et les liens.
+/// titres, paragraphes, listes, tableaux et blocs de code sans ligne vide, avec le gras, le code et les liens.
 nonisolated struct Guide: Sendable {
     enum Block: Equatable, Sendable {
         case heading(AttributedString)
         case paragraph(AttributedString)
         case bullets([AttributedString])
         case steps([AttributedString])
+        case code(String)
         /// La première ligne porte les titres des colonnes.
         case table([[AttributedString]])
     }
@@ -70,6 +73,7 @@ nonisolated struct Guide: Sendable {
                 switch block {
                 case .heading(let text), .paragraph(let text): [text]
                 case .bullets(let items), .steps(let items): items
+                case .code(let text): [AttributedString(text)]
                 case .table(let rows): rows.flatMap(\.self)
                 }
             })
@@ -110,6 +114,7 @@ nonisolated struct Guide: Sendable {
     private static func block(_ lines: [String]) -> Block {
         let first = lines[0]
         if first.hasPrefix("### ") { return .heading(inline(String(first.dropFirst(4)))) }
+        if first.hasPrefix("```") { return .code(lines.dropFirst().dropLast().joined(separator: "\n")) }
         if first.hasPrefix("- ") { return .bullets(lines.map { inline(String($0.dropFirst(2))) }) }
         if first.hasPrefix("1. ") { return .steps(lines.map { inline($0.replacing(#/^\d+\. /#, with: "")) }) }
         if first.hasPrefix("|") {

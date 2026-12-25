@@ -34,6 +34,13 @@ nonisolated final class LibraryStorage: Sendable {
 
     static var defaultFolder: URL { .applicationSupportDirectory.appending(path: "Sillon") }
 
+    /// Lit la bibliothèque sans rien changer sur le disque, même si elle est illisible.
+    static func peek(in folder: URL) throws -> LibraryArchive? {
+        let file = folder.appending(path: "library.json")
+        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return nil }
+        return try JSONDecoder().decode(LibraryArchive.self, from: Data(contentsOf: file))
+    }
+
     /// `nil` quand il n'y a encore rien sur le disque.
     @concurrent func load() async throws -> LibraryArchive? {
         guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return nil }

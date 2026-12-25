@@ -22,6 +22,7 @@ L'app est signée et notarisée par Apple. Ensuite, elle se met à jour toute se
 - **Ranger la bibliothèque** (⇧⌘L) : les fichiers d'un dossier se rangent d'après leurs tags, par exemple `Artiste/Album/01 - Titre.mp3`. Sillon montre d'abord ce qui bouge, et retire les dossiers devenus vides.
 - **Copier sur un baladeur** (⇧⌘D) : toute la bibliothèque, ou quelques playlists, part sur une carte SD ou une clé. La fois suivante, seul ce qui a changé est recopié.
 - **Repérer ce qui cloche** : morceaux incomplets, doublons, fichiers disparus.
+- **Laisser faire un assistant IA** : Claude, ou un autre, cherche dans la bibliothèque et corrige les tags par [MCP](#avec-un-assistant-ia-mcp).
 
 | Modifier toute une sélection | Traiter par lot, avec aperçu |
 | --- | --- |
@@ -43,6 +44,35 @@ Le [guide de Sillon](Sillon/Resources/Guide.md) explique tout, des premiers pas 
 | --- | --- |
 | ![Trois morceaux d'exemple à modifier](docs/captures/didacticiel-3.png) | ![Le chapitre sur le traitement par lot](docs/captures/guide-batch.png) |
 
+## Avec un assistant IA (MCP)
+
+Sillon est aussi un serveur [MCP](https://modelcontextprotocol.io), bâti sur le [SDK Swift officiel](https://github.com/modelcontextprotocol/swift-sdk). Un assistant peut chercher des morceaux, lire et corriger leurs tags, et créer des playlists M3U8.
+
+Avec Claude Code, une fois Sillon dans le dossier Applications :
+
+```bash
+claude mcp add --scope user sillon -- /Applications/Sillon.app/Contents/MacOS/Sillon --mcp
+```
+
+Pour l'app Claude, Cursor et les autres :
+
+```json
+{
+  "mcpServers": {
+    "sillon": {
+      "command": "/Applications/Sillon.app/Contents/MacOS/Sillon",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+**Sillon › Réglages › Assistant IA** copie l'une ou l'autre avec le bon chemin.
+
+![Les boutons qui copient la commande et la configuration](docs/captures/reglages-assistant.png)
+
+L'assistant ne voit que les morceaux de la bibliothèque, et ne peut ni supprimer, ni déplacer, ni renommer un fichier. Il reçoit un aperçu tant qu'il ne demande pas expressément d'écrire. Le serveur tourne sur le Mac et n'écoute pas sur le réseau, mais ce que l'assistant lit part chez son fournisseur. Le [guide](Sillon/Resources/Guide.md#avec-un-assistant-ia) détaille les outils et les précautions.
+
 ## Compiler
 
 Il faut Xcode 27, [SwiftLint](https://github.com/realm/SwiftLint) pour `scripts/test.sh` et [uv](https://docs.astral.sh/uv/) pour les scripts Python.
@@ -53,6 +83,7 @@ scripts/build.sh          # compile l'app (Debug)
 scripts/test.sh           # tests du moteur, de l'app, et SwiftLint
 scripts/test-device.sh    # essaie la copie sur une vraie carte FAT32 (image disque)
 uv run scripts/demo-library.py                               # fabrique une discothèque fictive dans .build/demo
+uv run scripts/test-mcp.py                                   # parle au serveur MCP comme un assistant, avec cette discothèque
 scripts/capture.sh docs/captures album lot sombre:playlist   # refait des captures avec cette discothèque
 ```
 

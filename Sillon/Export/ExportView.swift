@@ -93,11 +93,7 @@ struct ExportView: View {
     private var hasPendingNames: Bool { items.contains { app.library.tracks($0.trackIDs).contains { $0.url != $0.saved.url } } }
 
     private var lists: [PlaylistExporter.List] {
-        items.map { item in
-            .init(name: item.name, entries: app.library.tracks(item.trackIDs).filter { $0.problem == nil }.map { track in
-                M3U.Entry(url: track.saved.url, title: track.row.displayTitle, artist: track.row.artist, duration: track.info.duration)
-            })
-        }
+        items.map { .init(name: $0.name, tracks: app.library.tracks($0.trackIDs)) }
     }
 
     /// L'aperçu place la playlist à côté de la musique, là où l'on propose de l'enregistrer.

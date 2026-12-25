@@ -134,6 +134,14 @@ nonisolated struct TrackRow: Identifiable, Equatable, Sendable {
     /// Titre à afficher : à défaut de tag, le nom du fichier.
     var displayTitle: String { title.isEmpty ? url.deletingPathExtension().lastPathComponent : title }
 
+    /// Tous les mots cherchés s'y trouvent, sans tenir compte des accents ni des majuscules.
+    func matches(_ search: String) -> Bool {
+        search.split(separator: " ").allSatisfy { word in
+            [title, artist, album, albumArtist, genre, composer, fileName, comment]
+                .contains { $0.range(of: word, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        }
+    }
+
     var albumKey: AlbumKey { AlbumKey(title: album, artist: albumArtist.isEmpty ? artist : albumArtist) }
 
     /// Album, puis disque, puis piste : l'ordre d'écoute.

@@ -6,6 +6,18 @@ nonisolated struct PlaylistExporter: Sendable {
     struct List: Sendable {
         var name: String
         var entries: [M3U.Entry]
+
+        init(name: String, entries: [M3U.Entry]) {
+            self.name = name
+            self.entries = entries
+        }
+
+        /// Les morceaux dont le fichier manque sont laissés de côté.
+        init(name: String, tracks: [Track]) {
+            self.init(name: name, entries: tracks.filter { $0.problem == nil }.map { track in
+                M3U.Entry(url: track.saved.url, title: track.row.displayTitle, artist: track.row.artist, duration: track.info.duration)
+            })
+        }
     }
 
     var options = M3U.Options()

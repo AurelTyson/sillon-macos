@@ -49,7 +49,12 @@ final class AppModel {
 
     var isTutorialOpen: Bool { if case .tutorial = sheet { true } else { false } }
 
-    init(folder: URL = UserDefaults.standard.string(forKey: "libraryFolder").map { URL(filePath: $0) } ?? LibraryStorage.defaultFolder) {
+    /// Le dossier de la bibliothèque. L'argument `-libraryFolder` en essaie une autre.
+    static var libraryFolder: URL {
+        UserDefaults.standard.string(forKey: "libraryFolder").map { URL(filePath: $0) } ?? LibraryStorage.defaultFolder
+    }
+
+    init(folder: URL = AppModel.libraryFolder) {
         library = Library(folder: folder)
         browser = Browser(library: library)
         player = Player(library: library)
