@@ -1,7 +1,7 @@
 import Foundation
 
 /// Cherche des albums sur MusicBrainz et leur pochette sur Cover Art Archive, deux services libres et sans compte.
-/// Rien ne part sans qu'on l'ait demandé, et seulement ce qu'on cherche : un nom d'artiste et un titre d'album.
+/// Rien ne part sans qu'on l'ait demandé, et seulement ce qu'on cherche : un artiste, un album et son nombre de morceaux.
 actor AlbumCatalog {
     typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 

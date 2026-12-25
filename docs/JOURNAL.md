@@ -40,7 +40,7 @@ Le prix est le poids du SDK et de ses dépendances : le téléchargement passe d
 
 Il ne renomme pas : l'app prendrait le fichier pour un nouveau morceau et les playlists le perdraient. Il ne crée pas non plus de playlist dans la barre latérale, seulement un fichier M3U8.
 
-**Compléter depuis Internet (1.3.0).** MusicBrainz est libre, sans compte ni clé, et ses pochettes viennent de Cover Art Archive. L'utilisateur choisit l'édition : deux éditions d'un même album n'ont pas les mêmes pistes, et se tromper en silence serait pire que demander. Par défaut, seul ce qui manque est rempli. Sillon attend une seconde entre deux demandes, comme le service le veut, et n'envoie que l'artiste et l'album.
+**Compléter depuis Internet (1.3.0).** MusicBrainz est libre, sans compte ni clé, et ses pochettes viennent de Cover Art Archive. L'utilisateur choisit l'édition : deux éditions d'un même album n'ont pas les mêmes pistes, et se tromper en silence serait pire que demander. Par défaut, seul ce qui manque est rempli. Sillon attend une seconde entre deux demandes, comme le service le veut, et n'envoie que l'artiste, l'album et le nombre de morceaux.
 
 **Conversion en AAC (1.3.0).** macOS sait fabriquer de l'AAC, pas du MP3. Seuls les formats sans perte sont convertis : passer un MP3 en AAC l'abîmerait une seconde fois. Le carnet retient le débit choisi, pour savoir quoi refaire quand il change. Quatre morceaux se préparent d'avance pendant que la carte écrit.
 

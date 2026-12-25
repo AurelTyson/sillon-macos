@@ -92,6 +92,20 @@ struct OnlineTests {
         #expect(shelf.library.dirtyCount == 0)
     }
 
+    @Test("Choisir une édition pendant une nouvelle recherche arrête la recherche")
+    func choosingWhileSearching() async throws {
+        let shelf = try Shelf()
+        try shelf.file("1998 - Marée haute/Piste 01.mp3")
+        _ = await shelf.loadMusic()
+        let completion = AlbumCompletion(tracks: shelf.library.tracks, catalog: server().catalog)
+        completion.search()
+        await completion.work?.value
+        completion.search()
+        completion.choose("reedition")
+        await completion.work?.value
+        #expect(!completion.isSearching && completion.choice == "reedition" && completion.release != nil)
+    }
+
     @Test("Ce qui est rempli reste, sauf si on demande de remplacer")
     func keeping() async throws {
         let shelf = try Shelf()

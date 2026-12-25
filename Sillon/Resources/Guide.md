@@ -136,7 +136,7 @@ L’option **Écrire aussitôt dans les fichiers** enregistre sans attendre ⌘S
 - Sillon reconnaît chaque piste à son titre, son numéro et sa durée. S’il se trompe, choisis la bonne dans la liste à droite du morceau.
 - La date est celle de la première sortie de l’album, pas celle de la réédition.
 
-Sillon n’envoie que l’artiste et l’album cherchés, à l’ouverture de cette fenêtre puis à chaque recherche. Les pochettes viennent de Cover Art Archive.
+Sillon n’envoie que l’artiste, l’album et le nombre de morceaux, à l’ouverture de cette fenêtre puis à chaque recherche. Les pochettes viennent de Cover Art Archive.
 
 ## Modèles de noms
 

@@ -136,7 +136,7 @@ The **Write to the files right away** option saves without waiting for ⌘S.
 - Sillon recognizes each track by its title, number and length. If it gets one wrong, choose the right one in the list to the right of the track.
 - The date is the album’s first release, not the reissue’s.
 
-Sillon only sends the artist and album being searched, when this window opens and then with each search. Artwork comes from the Cover Art Archive.
+Sillon only sends the artist, the album and the number of tracks, when this window opens and then with each search. Artwork comes from the Cover Art Archive.
 
 ## Name Patterns
 

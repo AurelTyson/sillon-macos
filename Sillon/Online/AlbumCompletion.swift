@@ -83,6 +83,8 @@ final class AlbumCompletion {
     func choose(_ id: OnlineAlbum.ID) {
         guard id != choice else { return }
         work?.cancel()
+        // La recherche arrêtée ne le dira pas elle-même.
+        isSearching = false
         work = Task { await load(id) }
     }
 
