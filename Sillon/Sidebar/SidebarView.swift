@@ -22,7 +22,7 @@ struct SidebarView: View {
             }
             Section("Playlists") {
                 ForEach(app.library.playlists) { list in
-                    PlaylistItem(list: list)
+                    PlaylistItem(app: app, list: list)
                         .tag(Browser.Section.playlist(list.id))
                         .contextMenu { playlistMenu(list) }
                 }
@@ -97,7 +97,8 @@ struct SidebarView: View {
 
 /// Une playlist : on y dépose des morceaux, et son nom se change sur place.
 private struct PlaylistItem: View {
-    @Environment(AppModel.self) private var app
+    // En paramètre, comme dans les cellules du tableau : voir `TitleCell`.
+    let app: AppModel
     let list: Playlist
     @State private var name = ""
     @FocusState private var isFocused: Bool

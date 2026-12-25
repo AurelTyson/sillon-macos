@@ -19,6 +19,7 @@ App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum
 - Un texte affiché s'écrit en français dans le code, par `Text("…")` ou `String(localized: "…")`, moteur compris. `scripts/strings.sh` le relève dans `Localizable.xcstrings` ; y ajouter l'anglais, et les pluriels des deux langues. Un texte partagé entre deux sens demande deux formulations.
 - L'app est isolée au `MainActor` par défaut. Les valeurs du modèle sont `nonisolated`, le travail sur les fichiers passe par `@concurrent`.
 - Une modification passe par `Library.edit`, `type` ou `apply` : ces méthodes gèrent l'annulation et l'état « non enregistré ».
+- Une cellule de `Table`, une ligne de `List` et un menu contextuel reçoivent `AppModel` en paramètre, jamais par `@Environment` : SwiftUI les dessine parfois avant de leur transmettre l'environnement, et l'app s'arrête.
 - `TrackRow.fileURL` est le fichier sur le disque, `url` celui qu'il aura après l'enregistrement. Lire un fichier passe toujours par `fileURL`.
 - Le moteur ne réécrit que ce qui a changé, et garde tout ce qu'il ne comprend pas. Toute écriture est atomique.
 - Sur un support amovible, ne toucher qu'à ce que le carnet dit copié par Sillon, et passer par `FileStream` : il retire les « ._ » que macOS sème sur les disques FAT.
@@ -32,6 +33,7 @@ App macOS de gestion des métadonnées audio. SwiftUI, Swift 6, macOS 26 minimum
 ## Vérifier
 
 - `scripts/test.sh` avant chaque commit.
+- `scripts/test-ui.sh` après un changement dans une vue, et toujours avant de publier : il attrape une vue qui arrête l'app en se dessinant.
 - `scripts/verify-with-mutagen.sh` après un changement dans l'écriture des tags : mutagen relit nos fichiers.
 - `scripts/test-device.sh` après un changement dans `Sillon/Device/`.
 - `uv run scripts/test-mcp.py` après un changement dans `Sillon/Assistant/` ou dans le démarrage de l'app.

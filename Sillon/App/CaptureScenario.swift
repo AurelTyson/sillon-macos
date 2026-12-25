@@ -63,6 +63,7 @@ enum CaptureScenario {
 
     /// Ce qui se parcourt au lieu de se préparer : les pages du didacticiel, et le guide ouvert par ses vraies commandes.
     private static func visit(_ scenario: String, _ app: AppModel) async {
+        if scenario == "epreuve" { return await stress(app) }
         if scenario.hasPrefix("didacticiel-"), let page = Int(scenario.dropFirst("didacticiel-".count)) {
             for number in 2..<max(3, page + 1) {
                 pressReturn()
@@ -86,6 +87,53 @@ enum CaptureScenario {
             guard let button = helpButton(in: NSApp.windows.compactMap(\.attachedSheet).first?.contentView) else { return print("Capture : bouton d’aide introuvable") }
             button.performClick(nil)
             try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    /// Le parcours de `scripts/test-ui.sh` : reconnaît, applique et enregistre, puis modifie, enregistre et fait défiler chaque rubrique.
+    private static func stress(_ app: AppModel) async {
+        let library = app.library, browser = app.browser
+        // Sans tampon, le journal dit encore où l'app s'est arrêtée.
+        setvbuf(stdout, nil, _IONBF, 0)
+        app.showRecognition(ids(library) { $0.fileName.contains("Paul Verneuil") })
+        try? await Task.sleep(for: .seconds(2))
+        pressReturn()
+        try? await Task.sleep(for: .seconds(1))
+        print("Épreuve : \(library.dirtyCount) morceaux reconnus à enregistrer")
+        await library.save()
+        guard let first = library.tracks.first?.row, let list = library.playlists.first, let smart = library.smartPlaylists.first else { return }
+        let sections: [Browser.Section] = [
+            .tracks, .unsaved, .incomplete, .recent, .duplicates, .album(first.albumKey), .artist(first.artist),
+            .playlist(list.id), .smartPlaylist(smart.id), .albums, .artists, .genres, .statistics,
+        ]
+        for (step, section) in (sections + sections).enumerated() {
+            // Un seul morceau, puis tous.
+            for count in [1, library.tracks.count] {
+                print("Étape \(step) : \(section), \(count) au plus")
+                browser.section = section
+                try? await Task.sleep(for: .milliseconds(150))
+                let targets = Array((browser.rowIDs.isEmpty ? library.tracks.map(\.id) : browser.rowIDs).prefix(count))
+                browser.selection = Set(targets)
+                library.edit(targets, named: "Essai") { $0[.title] += "x"; $0[.album] = "Album \(step)" }
+                try? await Task.sleep(for: .milliseconds(200))
+                await library.save()
+                try? await Task.sleep(for: .milliseconds(200))
+                await scrollEverything()
+            }
+        }
+        print("Épreuve : \(library.dirtyCount) morceaux en attente, \(library.report?.failures.count ?? 0) échecs")
+    }
+
+    /// Fait défiler les listes de bout en bout, pour que leurs cellules se dessinent et disparaissent.
+    private static func scrollEverything() async {
+        func scrollViews(in view: NSView) -> [NSScrollView] { (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews) }
+        for step in 0..<8 {
+            for view in NSApp.windows.compactMap(\.contentView).flatMap(scrollViews) {
+                let bottom = max(0, (view.documentView?.frame.height ?? 0) - view.contentSize.height)
+                view.contentView.scroll(to: CGPoint(x: 0, y: step.isMultiple(of: 2) ? bottom : 0))
+                view.reflectScrolledClipView(view.contentView)
+            }
+            try? await Task.sleep(for: .milliseconds(50))
         }
     }
 
@@ -160,7 +208,7 @@ enum CaptureScenario {
 
     /// Répond à la place de Shazam : un morceau par fichier, d'après son nom, et un inconnu.
     nonisolated static var demoSongs: TrackRecognition.Listen? {
-        guard UserDefaults.standard.string(forKey: "scenario") == "shazam" else { return nil }
+        guard ["shazam", "epreuve"].contains(UserDefaults.standard.string(forKey: "scenario")) else { return nil }
         return { file in
             let title = demoTitles.first { file.lastPathComponent.localizedStandardContains($0) } ?? ""
             guard title != "Aux abris" else { return nil }

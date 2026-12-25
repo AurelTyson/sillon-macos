@@ -59,7 +59,7 @@ private struct GroupTile: View {
         .contextMenu {
             Button("Ouvrir") { app.browser.open(group.id) }
             Divider()
-            TrackMenu(ids: Set(group.trackIDs))
+            TrackMenu(app: app, ids: Set(group.trackIDs))
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)

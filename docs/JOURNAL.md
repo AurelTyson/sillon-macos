@@ -52,7 +52,10 @@ Il ne renomme pas : l'app prendrait le fichier pour un nouveau morceau et les pl
 
 Le service ShazamKit s'active sur l'identifiant de l'app, dans le portail développeur. On lit qu'une app Developer ID doit aussi embarquer un profil : mesuré, il ne change rien (7 demandes acceptées sur 12 sans, 6 avec, le jour de l'activation). Apple refusait encore au hasard une demande sur deux, et MusicBrainz, saturé, deux sur trois : les deux se réessaient, à rythme constant. Donner un contact à MusicBrainz n'y change rien (4 demandes acceptées sur 14 avec, 4 sans) : Sillon n'en envoie pas.
 
+**Plantage à l'enregistrement, corrigé en 1.4.1.** Une cellule du tableau lisait `AppModel` dans l'environnement SwiftUI, absent quand macOS la dessine trop tôt : l'app s'arrêtait, en enregistrant ou en faisant défiler. Le défaut datait de la 1.0.0. Les tests ne dessinent aucune fenêtre et ne pouvaient pas le voir : `scripts/test-ui.sh` rejoue maintenant ce parcours dans la vraie app. Il plantait à la première étape avant la correction.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
+- En passant à « Récents », macOS signale une « reentrant operation » dans le tableau, quand le tri change avec la rubrique. Sans effet aujourd'hui, à surveiller.
 

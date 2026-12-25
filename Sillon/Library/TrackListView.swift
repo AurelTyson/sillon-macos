@@ -42,7 +42,7 @@ private struct TrackTable: View {
             }
         }
         .contextMenu(forSelectionType: UUID.self) { ids in
-            TrackMenu(ids: ids)
+            TrackMenu(app: app, ids: ids)
         } primaryAction: { ids in
             if let id = browser.rowIDs.first(where: ids.contains) { app.player.play(id, in: browser.rowIDs) }
         }
@@ -63,7 +63,7 @@ private struct TrackTable: View {
 
     @TableColumnBuilder<TrackRow, KeyPathComparator<TrackRow>>
     private var mainColumns: some TableColumnContent<TrackRow, KeyPathComparator<TrackRow>> {
-        TableColumn("Titre", value: \.title, comparator: .localizedStandard) { row in TitleCell(row: row) }
+        TableColumn("Titre", value: \.title, comparator: .localizedStandard) { row in TitleCell(app: app, row: row) }
             .width(min: 230, ideal: 300)
             .customizationID("titre")
             .disabledCustomizationBehavior(.visibility)
@@ -77,7 +77,7 @@ private struct TrackTable: View {
             .width(50).customizationID("annee")
         TableColumn("Genre", value: \.genre, comparator: .localizedStandard) { Text($0.genre) }
             .width(min: 60, ideal: 90).customizationID("genre")
-        TableColumn("Note", value: \.stars) { row in RatingCell(row: row) }
+        TableColumn("Note", value: \.stars) { row in RatingCell(app: app, row: row) }
             .width(84).customizationID("note")
         TableColumn("Durée", value: \.duration) { NumberText(Formats.time($0.duration)) }
             .width(52).customizationID("duree")
@@ -116,8 +116,11 @@ private struct TrackTable: View {
 
 // MARK: - Cellules
 
+// Une cellule reçoit `AppModel` en paramètre : le tableau la dessine parfois avant de lui transmettre l'environnement,
+// et y lire un objet absent arrête l'app. Même règle pour les lignes d'une liste et les menus contextuels.
+
 private struct TitleCell: View {
-    @Environment(AppModel.self) private var app
+    let app: AppModel
     let row: TrackRow
 
     var body: some View {
@@ -169,7 +172,7 @@ private struct NumberCell: View {
 }
 
 private struct RatingCell: View {
-    @Environment(AppModel.self) private var app
+    let app: AppModel
     let row: TrackRow
 
     var body: some View {
@@ -180,7 +183,7 @@ private struct RatingCell: View {
 }
 
 struct TrackMenu: View {
-    @Environment(AppModel.self) private var app
+    let app: AppModel
     let ids: Set<UUID>
 
     private var ordered: [UUID] { app.browser.selection == ids ? app.browser.selectedIDs : app.library.tracks.map(\.id).filter(ids.contains) }

@@ -33,7 +33,7 @@ struct CoverWell: View {
             guard let image = images.first else { return false }
             return ArtworkActions(app: app, ids: ids).setCover(image.data)
         } isTargeted: { isTargeted = $0 }
-        .contextMenu { ArtworkMenu(ids: ids) }
+        .contextMenu { ArtworkMenu(app: app, ids: ids) }
     }
 
     private var distinctCovers: [TrackRow] {
@@ -111,7 +111,7 @@ struct ArtworkActions {
 }
 
 struct ArtworkMenu: View {
-    @Environment(AppModel.self) private var app
+    let app: AppModel
     let ids: [UUID]
 
     var body: some View {
