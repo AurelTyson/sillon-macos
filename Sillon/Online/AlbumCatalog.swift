@@ -119,7 +119,7 @@ actor AlbumCatalog {
         do {
             let (data, response) = try await fetch(request)
             return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
-        } catch let error as URLError where [.notConnectedToInternet, .networkConnectionLost, .cannotFindHost, .dnsLookupFailed].contains(error.code) {
+        } catch let error as URLError where error.isOffline {
             throw Failure.offline
         }
     }
@@ -151,4 +151,9 @@ actor AlbumCatalog {
             return first == second ? left.offset < right.offset : first < second
         }.map(\.element)
     }
+}
+
+nonisolated extension URLError {
+    /// Le Mac n'atteint pas Internet, à distinguer d'un service lent ou en panne.
+    var isOffline: Bool { [.notConnectedToInternet, .networkConnectionLost, .cannotFindHost, .dnsLookupFailed].contains(code) }
 }

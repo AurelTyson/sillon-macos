@@ -61,6 +61,7 @@ nonisolated enum SongListener {
             defer { isGiven = true }
             return isGiven ? nil : read
         }
+        guard problem == nil, mono.frameLength > 0 else { throw Failure.unreadable }
         let generator = SHSignatureGenerator()
         do { try generator.append(mono, at: nil) } catch { throw Failure.unreadable }
         return generator.signature()
@@ -83,9 +84,7 @@ nonisolated enum SongListener {
 
     /// Shazam range la vraie cause au fond de son erreur.
     static func isOffline(_ error: any Error) -> Bool {
-        let error = error as NSError
-        if error.domain == NSURLErrorDomain { return true }
-        return error.underlyingErrors.contains(where: isOffline)
+        (error as? URLError)?.isOffline == true || (error as NSError).underlyingErrors.contains(where: isOffline)
     }
 }
 

@@ -152,7 +152,7 @@ Sillon n’envoie que l’artiste, l’album et le nombre de morceaux, à l’ou
 - Un morceau paraît souvent sur plusieurs disques. Sillon propose l’album d’origine plutôt qu’une compilation, sauf si le tag Album en nomme déjà un.
 - Pour la pochette et le genre, applique, puis complète l’album avec ⇧⌘I.
 
-Le son ne quitte pas ton Mac : Shazam ne reçoit qu’une empreinte de courts extraits. MusicBrainz reçoit le code ISRC du morceau reconnu, ou son titre et son artiste.
+Le son ne quitte pas ton Mac : Shazam ne reçoit qu’une empreinte de courts extraits. MusicBrainz reçoit le code ISRC du morceau reconnu, et s’il ne le trouve pas ainsi, son titre et son artiste.
 
 ## Modèles de noms
 

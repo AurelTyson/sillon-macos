@@ -152,7 +152,7 @@ Sillon only sends the artist, the album and the number of tracks, when this wind
 - A track is often released on several albums. Sillon suggests the original album rather than a compilation, unless the Album tag already names one.
 - For the artwork and genre, apply, then complete the album with ⇧⌘I.
 
-The audio never leaves your Mac: Shazam only receives a fingerprint of short excerpts. MusicBrainz receives the recognized track’s ISRC code, or its title and artist.
+The audio never leaves your Mac: Shazam only receives a fingerprint of short excerpts. MusicBrainz receives the recognized track’s ISRC code and, if that finds nothing, its title and artist.
 
 ## Name Patterns
 

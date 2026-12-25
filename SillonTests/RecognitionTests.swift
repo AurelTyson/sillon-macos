@@ -1,5 +1,6 @@
 import AVFAudio
 import Foundation
+import ShazamKit
 import Synchronization
 import TagKit
 import Testing
@@ -178,5 +179,15 @@ struct RecognitionTests {
         await #expect(throws: SongListener.Failure.unreadable) { try await SongListener.listen(to: shelf.music.appending(path: "absent.mp3")) }
         let buried = NSError(domain: "Shazam", code: 202, userInfo: [NSUnderlyingErrorKey: URLError(.notConnectedToInternet) as NSError])
         #expect(SongListener.isOffline(buried) && !SongListener.isOffline(NSError(domain: "Shazam", code: 202)))
+        // Un service trop lent n'est pas une coupure.
+        #expect(!SongListener.isOffline(URLError(.timedOut)))
+    }
+
+    @Test("Un résultat de Shazam garde de quoi retrouver le morceau, et rien sans titre")
+    func mediaItems() {
+        let link = URL(string: "https://music.apple.com/fr/album/1")
+        let item = SHMediaItem(properties: [.title: "Le Phare", .artist: "Nina Orsel", .ISRC: "FR123", .appleMusicURL: link as Any])
+        #expect(HeardSong(item) == HeardSong(title: "Le Phare", artist: "Nina Orsel", isrc: "FR123", link: link))
+        #expect(HeardSong(SHMediaItem(properties: [.artist: "Nina Orsel"])) == nil)
     }
 }

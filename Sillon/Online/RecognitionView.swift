@@ -47,7 +47,8 @@ struct RecognitionView: View {
     }
 
     private var footer: some View {
-        let result = recognition.result
+        // Inutile tant que l'écoute dure : le calculer à chaque morceau pèserait sur une grande sélection.
+        let result = recognition.isRunning ? [:] : recognition.result
         return HStack(spacing: 12) {
             GuideLink(.online)
             Text("Rien n’est écrit dans les fichiers avant ⌘S.").font(.callout).foregroundStyle(.secondary)
@@ -63,7 +64,7 @@ struct RecognitionView: View {
                 dismiss()
             }
             .keyboardShortcut(.defaultAction)
-            .disabled(result.isEmpty || recognition.isRunning)
+            .disabled(result.isEmpty)
         }
         .padding(16)
     }
