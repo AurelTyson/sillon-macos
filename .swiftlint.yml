@@ -1,0 +1,22 @@
+included: [Sillon, SillonTests, TagKit/Sources, TagKit/Tests]
+excluded: [TagKit/.build]
+# optional_data_string_conversion : un tag au texte abîmé doit quand même s’afficher, au mieux.
+disabled_rules: [todo, nesting, trailing_comma, optional_data_string_conversion]
+line_length:
+  warning: 180
+  error: 220
+type_body_length:
+  warning: 400
+file_length:
+  warning: 600
+function_body_length:
+  warning: 120
+  error: 200
+cyclomatic_complexity:
+  warning: 20
+  error: 40
+large_tuple:
+  warning: 4
+identifier_name:
+  min_length: 1
+  max_length: 50
