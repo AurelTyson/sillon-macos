@@ -58,12 +58,11 @@ La 1.4.0 s'est mise à jour toute seule vers la 1.4.1 depuis GitHub. Pour refair
 
 **Shazam remplace tout par défaut (1.4.2).** Jusque-là, il ne remplissait que les champs vides. Un fichier téléchargé a presque toujours un titre, du genre « Artiste - Titre (Official Video) », et rien d'autre : tout se remplissait sauf lui, et on croyait à un défaut. « Ce qui manque » reste au choix dans la fenêtre. Quand le morceau change d'album, l'artiste d'album, les numéros et les totaux de l'ancien s'effacent si Shazam ne les donne pas : « 4 sur 40 » n'aurait pas de sens.
 
-**Playlists pour TempoTec et HiBy (1.5.0).** Les baladeurs sous HiBy OS ne cherchent leurs playlists que dans `playlist_data`, à la racine de la carte. Sources : le test du TempoTec V1 par HiFi Oasis (dossier, `.m3u`, chemins relatifs avec « \\ ») et le guide de HiBy pour d'autres modèles (UTF-8 avec marque conseillé). La liste ne contient que des chemins, comme dans leurs exemples, après un `#EXTM3U` : si un lecteur ne connaît pas la marque, il n'abîme que cette ligne. Le carnet reste dans le dossier de musique et note ces playlists sous « playlist_data/Nom.m3u », une forme que les versions d'avant ignorent sans dommage. Pas encore essayé sur l'appareil.
+**Playlists pour TempoTec et HiBy (1.5.0).** Les baladeurs sous HiBy OS ne cherchent leurs playlists que dans `playlist_data`, à la racine de la carte. Sources : le test du TempoTec V1 par HiFi Oasis (dossier, `.m3u`, chemins relatifs avec « \\ ») et le guide de HiBy pour d'autres modèles (UTF-8 avec marque conseillé). La liste ne contient que des chemins, comme dans leurs exemples, après un `#EXTM3U` : si un lecteur ne connaît pas la marque, il n'abîme que cette ligne. Le carnet reste dans le dossier de musique et note ces playlists sous « playlist_data/Nom.m3u », une forme que les versions d'avant ignorent sans dommage. Confirmé sur un TempoTec V1 le 27 décembre 2026.
 
 **« À ranger » ne s'ouvrait pas (1.5.0).** Les trois lignes de cette section posaient `badge` après `tag`. Dans cet ordre, la liste ne voit plus l'étiquette et refuse la sélection, sans rien signaler. Les épreuves changeaient de rubrique par le modèle et ne pouvaient pas le voir : elles demandent maintenant à la barre latérale elle-même de choisir chaque ligne.
 
 ### Reste à faire
 
-- Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.
 - En passant à « Récents », macOS signale une « reentrant operation » dans le tableau, quand le tri change avec la rubrique. Sans effet aujourd'hui, à surveiller.
 
