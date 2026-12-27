@@ -21,6 +21,21 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         var trackIDs: [UUID]
     }
 
+    enum PlaylistStyle: String, Sendable {
+        case m3u8, m3u, hiby
+
+        /// Les baladeurs sous HiBy OS (TempoTec, HiBy) ne cherchent leurs playlists que là, à la racine de la carte.
+        static let hibyFolder = "playlist_data"
+
+        var options: M3U.Options {
+            switch self {
+            case .m3u8: .init()
+            case .m3u: .init(format: .m3u)
+            case .hiby: .init(format: .m3u, isExtended: false, forWindows: true, hasMark: true)
+            }
+        }
+    }
+
     struct Options: Equatable, Sendable {
         var layout: FileLayout
         /// Écrit les tags des MP3 en ID3v2.3, que tous les baladeurs savent lire.
@@ -30,7 +45,7 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         /// Retire du support les morceaux copiés auparavant et qui ne font plus partie de la liste.
         var removesOthers = false
         /// `nil` : pas de playlists.
-        var playlists: M3U.Options.Format? = .m3u8
+        var playlists: PlaylistStyle? = .m3u8
     }
 
     struct Copy: Identifiable, Equatable, Sendable {
@@ -86,12 +101,15 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         }
 
         var files: [String: Entry] = [:]
+        /// Noms dans le dossier de musique, ou « playlist_data/Nom.m3u » depuis la racine du support.
         var playlists: Set<String> = []
     }
 
     /// Dossier de musique sur le support. Il peut ne pas encore exister.
     let folder: URL
     var options: Options
+    /// Racine du support, quand le dossier de musique n'y est pas.
+    var root: URL?
 
     private var manifestFile: URL { folder.appending(path: ".sillon.json", directoryHint: .notDirectory) }
 
@@ -109,7 +127,10 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         guard var manifest = try? JSONDecoder().decode(Manifest.self, from: data) else { return Manifest() }
         // La carte a pu passer par d'autres mains : aucun chemin du carnet ne doit mener hors du dossier.
         manifest.files = manifest.files.filter { key, entry in key == FileLayout.key(entry.path) && !entry.path.split(separator: "/").contains("..") }
-        manifest.playlists = manifest.playlists.filter { !$0.contains("/") }
+        manifest.playlists = manifest.playlists.filter { name in
+            let parts = name.split(separator: "/", omittingEmptySubsequences: false)
+            return parts.count == 1 || parts.count == 2 && parts[0] == PlaylistStyle.hibyFolder && parts[1].hasSuffix(".m3u")
+        }
         return manifest
     }
 
@@ -315,10 +336,16 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
         return try await FileStream.copy(converted, to: destination, through: folder, dated: item.modified, progress: progress)
     }
 
+    /// Où se trouve une playlist, d'après son nom dans le carnet.
+    private func playlist(_ name: String) -> URL { (name.contains("/") ? root ?? folder : folder).appending(path: name) }
+
     /// Écrit les playlists avec les seuls morceaux présents sur le support. Rend leur nombre.
     private func write(_ lists: [List], tracks paths: [UUID: String], _ items: [UUID: Item], _ manifest: inout Manifest) throws -> Int {
-        guard let format = options.playlists else { return 0 }
-        let exporter = PlaylistExporter(options: .init(format: format))
+        guard let style = options.playlists else { return 0 }
+        let exporter = PlaylistExporter(options: style.options)
+        let prefix = style == .hiby ? "\(PlaylistStyle.hibyFolder)/" : ""
+        let place = playlist(prefix)
+        FileStream.removeLeftovers(in: place)
         var written: Set<String> = []
         for list in lists {
             let entries = list.trackIDs.compactMap { id -> M3U.Entry? in
@@ -328,18 +355,19 @@ nonisolated struct DeviceCopier: Equatable, Sendable {
             }
             guard !entries.isEmpty else { continue }
             let content = PlaylistExporter.List(name: list.name, entries: entries)
-            let name = FileLayout.variants(of: FileLayout.portable(NamePattern.component(list.name)) + ".\(format.fileExtension)").first {
+            let title = FileLayout.portable(NamePattern.component(list.name))
+            let name = FileLayout.variants(of: "\(prefix)\(title).\(style.options.format.fileExtension)").first {
                 // Une playlist posée là par quelqu'un d'autre garde son nom.
-                !written.contains($0) && (manifest.playlists.contains($0) || !TrackFiles.exists(folder.appending(path: $0)))
+                !written.contains($0) && (manifest.playlists.contains($0) || !TrackFiles.exists(playlist($0)))
             }
             guard let name else { continue }
-            let file = folder.appending(path: name, directoryHint: .notDirectory)
-            try FileStream.save(exporter.data(for: content, in: folder), to: file)
+            try FileStream.makeFolder(place)
+            try FileStream.save(exporter.data(for: content, in: place), to: playlist(name))
             written.insert(name)
         }
         if options.removesOthers {
             for name in manifest.playlists.subtracting(written) {
-                unlink(folder.appending(path: name, directoryHint: .notDirectory).path(percentEncoded: false))
+                unlink(playlist(name).path(percentEncoded: false))
             }
             manifest.playlists = []
         }

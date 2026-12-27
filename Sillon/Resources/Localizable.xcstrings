@@ -3304,6 +3304,16 @@
         }
       }
     },
+    "Elles vont dans le dossier « playlist_data », à la racine du support : ces baladeurs ne cherchent que là." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They go in the “playlist_data” folder, at the top level of the device: these players look nowhere else."
+          }
+        }
+      }
+    },
     "en AAC" : {
       "localizations" : {
         "en" : {
@@ -5376,6 +5386,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For MP3, WAV and AIFF. Choose ID3v2.3 if a car stereo or an old player doesn’t show your tags."
+          }
+        }
+      }
+    },
+    "Pour TempoTec et HiBy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For TempoTec and HiBy"
           }
         }
       }

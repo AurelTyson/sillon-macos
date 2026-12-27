@@ -75,6 +75,26 @@ extension CaptureScenario {
         endStress(library)
     }
 
+    /// Chaque ligne de la barre latérale doit pouvoir se choisir, et ouvrir une rubrique à elle.
+    static func stressSidebar(_ app: AppModel) async {
+        func outlines(in view: NSView) -> [NSOutlineView] { (view as? NSOutlineView).map { [$0] } ?? view.subviews.flatMap(outlines) }
+        // Le tableau des morceaux en est un aussi : seule la barre latérale a ce style.
+        let lists = NSApp.windows.filter(\.isVisible).compactMap(\.contentView).flatMap(outlines)
+        guard let list = lists.first(where: { $0.effectiveStyle == .sourceList }), let delegate = list.delegate else {
+            return print("Épreuve : la barre latérale ne s’est pas ouverte")
+        }
+        var opened: Set<Browser.Section> = []
+        for row in 0..<list.numberOfRows {
+            print("Étape : ligne \(row) de la barre latérale")
+            guard let item = list.item(atRow: row), delegate.outlineView?(list, isGroupItem: item) != true else { continue }
+            // Un clic simulé ne fait rien dans une app en arrière-plan : on pose à la liste la question qu'il lui poserait.
+            if delegate.outlineView?(list, shouldSelectItem: item) != false { list.selectRowIndexes([row], byExtendingSelection: false) }
+            await pause(0.1)
+            if !opened.insert(app.browser.section).inserted { print("Épreuve : la ligne \(row) de la barre latérale ne s’est pas ouverte") }
+        }
+        endStress(app.library)
+    }
+
     /// Le guide et les réglages, ouverts par leurs vraies commandes.
     private static func stressOtherWindows(_ app: AppModel, _ some: [UUID]) async {
         let before = NSApp.windows.filter(\.isVisible)

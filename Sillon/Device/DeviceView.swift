@@ -36,7 +36,7 @@ struct DeviceView: View {
         }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in device.refreshVolumes() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in device.refreshVolumes() }
-        .task(id: Settings(folder: copier?.folder, options: copier?.options, ids: items.map(\.id), isDone: device.outcome != nil)) {
+        .task(id: Settings(copier: copier, ids: items.map(\.id), isDone: device.outcome != nil)) {
             guard device.outcome == nil else { return }
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
@@ -45,8 +45,7 @@ struct DeviceView: View {
     }
 
     private struct Settings: Equatable {
-        let folder: URL?
-        let options: DeviceCopier.Options?
+        let copier: DeviceCopier?
         let ids: [UUID]
         let isDone: Bool
     }
@@ -98,8 +97,10 @@ struct DeviceView: View {
             folder: name.isEmpty ? destination : destination.appending(path: name, directoryHint: .isDirectory),
             options: .init(
                 layout: FileLayout(pattern: NamePattern(pattern), isPortable: true), usesOldTags: usesOldTags,
-                bitrate: converts && !onlyMP3 ? bitrate : nil, removesOthers: removesOthers, playlists: M3U.Options.Format(rawValue: playlistFormat)
-            )
+                bitrate: converts && !onlyMP3 ? bitrate : nil, removesOthers: removesOthers,
+                playlists: DeviceCopier.PlaylistStyle(rawValue: playlistFormat)
+            ),
+            root: device.root
         )
     }
 
@@ -125,7 +126,9 @@ struct DeviceView: View {
                     Text("Ne pas copier").tag("")
                     Text("M3U8").tag("m3u8")
                     Text("M3U (anciens lecteurs)").tag("m3u")
+                    Text("Pour TempoTec et HiBy").tag("hiby")
                 }
+                if playlistFormat == "hiby" { Note("Elles vont dans le dossier « playlist_data », à la racine du support : ces baladeurs ne cherchent que là.") }
             }
             Section {
                 Toggle("Tags pour anciens baladeurs (ID3v2.3)", isOn: $usesOldTags)

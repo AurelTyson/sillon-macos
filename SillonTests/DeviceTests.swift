@@ -16,7 +16,12 @@ private final class Card {
         if volume == nil { try? FileManager.default.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true) }
     }
 
-    var copier: DeviceCopier { DeviceCopier(folder: folder, options: options) }
+    var root: URL { folder.deletingLastPathComponent() }
+    var copier: DeviceCopier { DeviceCopier(folder: folder, options: options, root: root) }
+    /// Ce que voit un baladeur sous HiBy OS, fichiers cachés compris.
+    var hibyPlaylists: [String] {
+        (FileStream.names(in: root.appending(path: "playlist_data")) ?? []).map(\.precomposedStringWithCanonicalMapping).sorted()
+    }
 
     func items(_ keeps: (Track) -> Bool = { _ in true }) -> [DeviceCopier.Item] {
         shelf.library.tracks.filter(keeps).map {
@@ -70,6 +75,34 @@ struct DeviceTests {
 
         let again = try await card.copier.plan(card.items())
         #expect(again.isEmpty && again.upToDate == 3)
+    }
+
+    @Test("Pour un baladeur HiBy, les playlists vont dans son dossier, à sa façon")
+    func hibyPlaylists() async throws {
+        let shelf = try await shelf(), card = Card(shelf)
+        let folder = card.root.appending(path: "playlist_data")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let mine = folder.appending(path: "Nina.m3u")
+        try Data("à moi".utf8).write(to: mine)
+        let lists = [
+            DeviceCopier.List(name: "Été / hiver", trackIDs: [try id(shelf, "Écume"), try id(shelf, "Où ?")]),
+            DeviceCopier.List(name: "Nina", trackIDs: [try id(shelf, "Phare")]),
+        ]
+        card.options.playlists = .hiby
+        for _ in 1...2 {
+            #expect(try await card.sync(lists: lists).playlists == 2)
+            #expect(card.hibyPlaylists == ["Nina (2).m3u", "Nina.m3u", "Été - hiver.m3u"] && !card.files.contains { $0.contains(".m3u") })
+        }
+        let list = folder.appending(path: "Été - hiver.m3u"), data = try Data(contentsOf: list)
+        let lines = ["#EXTM3U", "..\\Music\\Nina\\Marée\\02 - Écume.mp3", "..\\Music\\AC-DC\\Fin\\01 - Où.mp3", ""]
+        #expect(data == Data([0xEF, 0xBB, 0xBF] + lines.joined(separator: "\r\n").precomposedStringWithCanonicalMapping.utf8))
+        #expect(try M3U(contentsOf: list).entries.allSatisfy { TrackFiles.exists($0.url) })
+
+        // Revenir au M3U8 en faisant le ménage : seules nos playlists quittent le dossier.
+        (card.options.playlists, card.options.removesOthers) = (.m3u8, true)
+        try await card.sync(lists: lists)
+        #expect(card.hibyPlaylists == ["Nina.m3u"] && card.files.count { $0.hasSuffix(".m3u8") } == 2)
+        #expect(try Data(contentsOf: mine) == Data("à moi".utf8))
     }
 
     @Test("Un morceau retagué est remplacé, pas doublé")
@@ -137,7 +170,7 @@ struct DeviceTests {
     func forgedManifest() async throws {
         let shelf = try await shelf(), card = Card(shelf)
         try await card.sync()
-        let precious = shelf.root.appending(path: "précieux.txt"), list = shelf.root.appending(path: "liste.m3u8")
+        let precious = shelf.root.appending(path: "précieux.txt"), list = shelf.root.appending(path: "liste.m3u")
         for file in [precious, list] { try Data("à moi".utf8).write(to: file) }
         // Le carnet désigne un vrai morceau de la carte, mais son chemin mène ailleurs.
         let real = "Nina/Marée/02 - Écume.mp3"
@@ -146,7 +179,7 @@ struct DeviceTests {
         forged.files[FileLayout.key(real)] = .init(
             id: UUID(), path: "../../précieux.txt", sourceSize: size, sourceModified: .now, usesOldTags: false, size: size
         )
-        forged.playlists = ["../../liste.m3u8"]
+        forged.playlists = ["../../liste.m3u", "playlist_data/../../liste.m3u", "../liste.m3u"]
         try JSONEncoder().encode(forged).write(to: card.folder.appending(path: ".sillon.json"))
         card.options.removesOthers = true
         try await card.sync { _ in false }
@@ -333,6 +366,10 @@ struct DeviceTests {
         try await card.sync(lists: lists)
         #expect(card.files.contains("Paul/Un/Trop.mp3") && !card.files.contains { $0.contains("._") || $0.hasSuffix(".tmp") })
         #expect(FileStream.names(in: volume)?.contains("._Music") == false)
+        card.options.playlists = .hiby
+        try await card.sync(lists: lists)
+        #expect(card.hibyPlaylists == ["Toutes.m3u"] && FileStream.names(in: volume)?.contains("._playlist_data") == false)
+        #expect(try M3U(contentsOf: volume.appending(path: "playlist_data/Toutes.m3u")).entries.count { TrackFiles.exists($0.url) } == 3)
         card.options.removesOthers = true
         card.options.bitrate = 128
         try shelf.file("e.flac", [.title: "Volets", .artist: "Nina", .album: "Marée", .trackNumber: "4"], from: "son.flac")

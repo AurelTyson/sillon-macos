@@ -240,6 +240,13 @@ Presque tous les baladeurs lisent l’AAC. Si le tien ne lit que le MP3, choisis
 
 Si tu changes la qualité, ou si tu arrêtes de convertir, la copie suivante remplace les morceaux concernés.
 
+### Playlists sur un TempoTec ou un HiBy
+
+Ces baladeurs ne lisent pas les playlists posées à côté de la musique. Dans **Playlists**, choisis **Pour TempoTec et HiBy** : Sillon les écrit comme ils les attendent, dans le dossier `playlist_data`, à la racine de la carte.
+
+- La première fois, crée d’abord une playlist sur le baladeur : certains modèles ignorent un dossier qu’ils n’ont pas créé.
+- Sur le baladeur, mets la base de données à jour, puis ouvre la liste des playlists. Si la tienne n’y est pas, charge-la avec **Load playlist**, sur le même écran.
+
 ### À savoir
 
 La copie prend les fichiers tels qu’ils sont sur le disque : enregistre d’abord tes modifications avec ⌘S.

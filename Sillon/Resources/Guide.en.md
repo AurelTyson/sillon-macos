@@ -240,6 +240,13 @@ Almost every player reads AAC. If yours only reads MP3, choose **Don’t copy**:
 
 If you change the quality, or stop converting, the next copy replaces the tracks concerned.
 
+### Playlists on a TempoTec or a HiBy
+
+These players don’t read playlists placed next to the music. In **Playlists**, choose **For TempoTec and HiBy**: Sillon writes them the way they expect, in the `playlist_data` folder, at the top level of the card.
+
+- The first time, create a playlist on the player beforehand: some models ignore a folder they didn’t create.
+- On the player, update the database, then open the list of playlists. If yours isn’t there, load it with **Load playlist**, on the same screen.
+
 ### Good to know
 
 The copy takes the files as they are on disk: save your changes first with ⌘S.

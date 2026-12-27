@@ -139,6 +139,14 @@ struct M3UTests {
         #expect(String(data: data, encoding: .isoLatin1)?.hasPrefix("..\\Nina\\Écume.mp3\r\n") == true)
     }
 
+    @Test("Avec une marque, l'UTF-8 s'annonce, les accents sont composés et la première ligne n'est pas un morceau")
+    func mark() {
+        let list = M3U(name: "Été", entries: [.init(url: URL(filePath: "/Users/moi/Musique/Nina/E\u{301}cume.mp3"))])
+        let data = list.rendered(in: folder, options: .init(format: .m3u, isExtended: false, forWindows: true, hasMark: true))
+        #expect(data == Data([0xEF, 0xBB, 0xBF] + "#EXTM3U\r\n..\\Nina\\\u{C9}cume.mp3\r\n".utf8))
+        #expect(M3U(data: data, name: "x", folder: folder).entries.count == 1)
+    }
+
     @Test("Relire ce qu'on écrit", arguments: M3U.Options.Format.allCases, M3U.Options.Paths.allCases)
     func roundTrip(format: M3U.Options.Format, paths: M3U.Options.Paths) {
         for forWindows in [false, true] {

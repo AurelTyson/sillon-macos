@@ -31,12 +31,15 @@ public struct M3U: Equatable, Sendable {
         public var isExtended: Bool
         /// Fins de ligne et barres obliques de Windows, pour les vieux autoradios.
         public var forWindows: Bool
+        /// UTF-8 annoncé par une marque en tête, même en `.m3u` : les baladeurs sous HiBy OS la conseillent.
+        public var hasMark: Bool
 
-        public init(format: Format = .m3u8, paths: Paths = .relative, isExtended: Bool = true, forWindows: Bool = false) {
+        public init(format: Format = .m3u8, paths: Paths = .relative, isExtended: Bool = true, forWindows: Bool = false, hasMark: Bool = false) {
             self.format = format
             self.paths = paths
             self.isExtended = isExtended
             self.forWindows = forWindows
+            self.hasMark = hasMark
         }
     }
 
@@ -56,6 +59,9 @@ public struct M3U: Equatable, Sendable {
         if options.isExtended {
             lines.append("#EXTM3U")
             if !name.isEmpty { lines.append("#PLAYLIST:\(Self.singleLine(name))") }
+        } else if options.hasMark {
+            // Un lecteur qui ne connaît pas la marque abîme la première ligne : que ce ne soit pas un morceau.
+            lines.append("#EXTM3U")
         }
         for entry in entries {
             if options.isExtended {
@@ -73,6 +79,7 @@ public struct M3U: Equatable, Sendable {
         }
         let newline = options.forWindows ? "\r\n" : "\n"
         let text = lines.joined(separator: newline) + newline
+        if options.hasMark { return Data([0xEF, 0xBB, 0xBF] + text.composed.utf8) }
         // Le vieux M3U est en Latin-1 ; au-delà, l'UTF-8 est ce que tout le monde lit.
         if options.format == .m3u, let latin1 = text.composed.latin1Bytes { return Data(latin1) }
         return Data(text.utf8)

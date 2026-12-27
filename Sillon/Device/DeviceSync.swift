@@ -28,6 +28,14 @@ final class DeviceSync {
         return volumes.first { $0.url == destination }?.name ?? destination.lastPathComponent
     }
 
+    /// Racine du support où se trouve la destination, même si c'est un dossier choisi à la main.
+    var root: URL? {
+        guard let path = destination?.path(percentEncoded: false) else { return nil }
+        // Le chemin d'un volume finit par « / » : « CARTE » n'est pas pris pour le début de « CARTE 2 ».
+        let holders = volumes.map(\.url).filter { path.hasPrefix($0.path(percentEncoded: false)) }
+        return holders.max { $0.pathComponents.count < $1.pathComponents.count } ?? destination
+    }
+
     /// Cartes, clés et disques branchés. Un seul support amovible : autant le choisir d'office.
     func refreshVolumes() {
         let keys: [URLResourceKey] = [

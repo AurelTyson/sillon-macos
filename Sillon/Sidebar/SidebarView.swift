@@ -16,9 +16,9 @@ struct SidebarView: View {
                 item(.statistics, "Statistiques", "chart.bar.xaxis")
             }
             Section("À ranger") {
-                item(.unsaved, "Non enregistrés", "pencil.circle").badge(app.library.dirtyCount)
-                item(.incomplete, "À compléter", "questionmark.circle").badge(browser.incompleteCount)
-                item(.duplicates, "Doublons", "square.on.square").badge(browser.duplicateCount)
+                item(.unsaved, "Non enregistrés", "pencil.circle", count: app.library.dirtyCount)
+                item(.incomplete, "À compléter", "questionmark.circle", count: browser.incompleteCount)
+                item(.duplicates, "Doublons", "square.on.square", count: browser.duplicateCount)
             }
             Section("Playlists") {
                 ForEach(app.library.playlists) { list in
@@ -82,8 +82,9 @@ struct SidebarView: View {
     /// Dans un album ouvert depuis les vignettes, « Albums » reste sélectionné.
     private var selected: Browser.Section? { app.browser.parent ?? app.browser.section }
 
-    private func item(_ section: Browser.Section, _ title: LocalizedStringKey, _ symbol: String) -> some View {
-        Label(title, systemImage: symbol).tag(section)
+    /// `badge` avant `tag` : dans l'autre ordre, la liste ne voit plus l'étiquette, et la ligne ne se laisse pas choisir.
+    private func item(_ section: Browser.Section, _ title: LocalizedStringKey, _ symbol: String, count: Int = 0) -> some View {
+        Label(title, systemImage: symbol).badge(count).tag(section)
     }
 
     @ViewBuilder private func playlistMenu(_ list: Playlist) -> some View {

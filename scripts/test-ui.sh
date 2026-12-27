@@ -1,7 +1,8 @@
 #!/bin/zsh
 # Fait vivre la vraie app, sur des copies de la discothèque de démonstration, pour attraper ce que les tests ne voient pas :
 # une vue qui arrête l'app en se dessinant. Deux copies parcourent les rubriques en enregistrant, quatre ouvrent
-# les feuilles et les fenêtres, une par onglet de l'éditeur, dont une en anglais. Une à deux minutes selon la charge du Mac, son coupé.
+# les feuilles et les fenêtres, une par onglet de l'éditeur, dont une en anglais, et une choisit chaque ligne de la
+# barre latérale. Une à deux minutes selon la charge du Mac, son coupé.
 #
 #   scripts/test-ui.sh [app]
 set -uo pipefail
@@ -13,6 +14,7 @@ rm -rf "$work"
 
 # nom, scénario, onglet de l'éditeur, volet des réglages, langue
 runs=(
+    "barre-laterale epreuve-barre Tags writing fr"
     "rubriques-1 epreuve Tags writing fr"
     "rubriques-2 epreuve Images writing fr"
     "fenetres-tags epreuve-fenetres Tags writing fr"

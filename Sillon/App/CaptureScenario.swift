@@ -72,6 +72,7 @@ enum CaptureScenario {
     private static func visit(_ scenario: String, _ app: AppModel) async {
         if scenario == "epreuve" { return await stressLists(app) }
         if scenario == "epreuve-fenetres" { return await stressWindows(app) }
+        if scenario == "epreuve-barre" { return await stressSidebar(app) }
         if scenario.hasPrefix("didacticiel-"), let page = Int(scenario.dropFirst("didacticiel-".count)) {
             for number in 2..<max(3, page + 1) {
                 pressReturn()
