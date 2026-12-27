@@ -149,7 +149,8 @@ Sillon only sends the artist, the album and the number of tracks, when this wind
 
 - Shazam gives the title, artist, album, number, date, genre, composer and artwork, when it knows them.
 - If Shazam doesn’t know the album, Sillon looks it up on MusicBrainz.
-- A track is often released on several albums. If the Album tag already names another one, Sillon keeps yours and adds neither number nor artwork.
+- What Shazam knows replaces what is already filled in. To keep your tags and only fill the empty ones, choose **What’s missing**. The **Fields** menu picks what is used.
+- A track is often released on several albums, and Shazam may name a different one from yours. With **What’s missing**, or if you uncheck **Album** in **Fields**, Sillon keeps yours and adds neither number nor artwork.
 - For the album artist and the number of tracks, apply, then complete the album with ⇧⌘I.
 
 The audio never leaves your Mac: Shazam only receives a fingerprint of short excerpts. Artwork comes from Apple’s servers. MusicBrainz is only asked when the album is missing: it receives the track’s ISRC code and, if that finds nothing, its title and artist.

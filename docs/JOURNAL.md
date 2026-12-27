@@ -56,6 +56,8 @@ Le service ShazamKit s'active sur l'identifiant de l'app, dans le portail dével
 
 La 1.4.0 s'est mise à jour toute seule vers la 1.4.1 depuis GitHub. Pour refaire cet essai, ouvrir l'app avec `open` : lancée depuis un terminal, macOS lui interdit de remplacer une app notarisée, et Sparkle demande au lieu d'installer.
 
+**Shazam remplace tout par défaut (1.4.2).** Jusque-là, il ne remplissait que les champs vides. Un fichier téléchargé a presque toujours un titre, du genre « Artiste - Titre (Official Video) », et rien d'autre : tout se remplissait sauf lui, et on croyait à un défaut. « Ce qui manque » reste au choix dans la fenêtre. Quand le morceau change d'album, l'artiste d'album, les numéros et les totaux de l'ancien s'effacent si Shazam ne les donne pas : « 4 sur 40 » n'aurait pas de sens.
+
 ### Reste à faire
 
 - Essayer la copie sur un vrai baladeur : elle n'a été vérifiée que sur une image disque.

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Fait vivre la vraie app, sur des copies de la discothèque de démonstration, pour attraper ce que les tests ne voient pas :
 # une vue qui arrête l'app en se dessinant. Deux copies parcourent les rubriques en enregistrant, quatre ouvrent
-# les feuilles et les fenêtres, une par onglet de l'éditeur, dont une en anglais. Une minute environ, son coupé.
+# les feuilles et les fenêtres, une par onglet de l'éditeur, dont une en anglais. Une à deux minutes selon la charge du Mac, son coupé.
 #
 #   scripts/test-ui.sh [app]
 set -uo pipefail
@@ -24,7 +24,7 @@ for run in $runs; do
     read -r name scenario tab pane language <<< "$run"
     mkdir -p "$work/$name/bibliotheque"
     cp -cR .build/demo "$work/$name/musique"
-    perl -e 'alarm 85; exec @ARGV' "$app" -capture "$PWD/$work/$name/fin.png" -scenario "$scenario" -style Light \
+    perl -e 'alarm 180; exec @ARGV' "$app" -capture "$PWD/$work/$name/fin.png" -scenario "$scenario" -style Light \
         -libraryFolder "$PWD/$work/$name/bibliotheque" -demo "$PWD/$work/$name/musique" \
         -ongletEditeur "$tab" -ongletReglages "$pane" -volume '<real>0</real>' \
         -AppleLanguages "($language)" -AppleLocale "${${language/en/en_US}/fr/fr_FR}" -ApplePersistenceIgnoreState YES \

@@ -27,8 +27,8 @@ final class TrackRecognition {
     /// Morceaux que l'utilisateur ne veut pas changer.
     var excluded: Set<UUID> = []
     var parts = Set(choices)
-    /// Remplace aussi ce qui est déjà rempli.
-    var replaces = false
+    /// Remplace aussi ce qui est déjà rempli : un fichier téléchargé a presque toujours un titre, souvent mauvais.
+    var replaces = true
 
     @ObservationIgnored private let catalog: AlbumCatalog
     @ObservationIgnored private let listen: Listen
@@ -140,9 +140,10 @@ final class TrackRecognition {
         }
         if parts.contains(.genre) { set(.genre, song.genre) }
         // Un numéro, un artiste d'album ou une pochette n'a de sens qu'avec l'album dont il vient.
-        let isSameAlbum = replaces && parts.contains(.album) || tags[.album].isEmpty || Placeholder.matches(tags[.album])
-            || TrackMatcher.Fingerprint(tags[.album]).similarity(to: .init(song.album)) > 0.8
-        if isSameAlbum {
+        let isOtherAlbum = !tags[.album].isEmpty && !Placeholder.matches(tags[.album])
+            && TrackMatcher.Fingerprint(tags[.album]).similarity(to: .init(song.album)) <= 0.8
+        if !isOtherAlbum || replaces && parts.contains(.album) {
+            if isOtherAlbum, !song.album.isEmpty { clearAlbum(&tags) }
             if parts.contains(.album) { set(.album, song.album) }
             if parts.contains(.artists) {
                 set(.albumArtist, song.albumArtist)
@@ -156,6 +157,17 @@ final class TrackRecognition {
             if parts.contains(.cover), let cover = song.cover { tags.fill(cover, replacing: replaces) }
         }
         if parts.contains(.date) { set(.date, song.date) }
+    }
+
+    /// Le morceau change d'album : ce que Shazam ne dit pas du nouveau ne doit pas rester de l'ancien.
+    private func clearAlbum(_ tags: inout AudioTags) {
+        if parts.contains(.artists) {
+            tags[.albumArtist] = ""
+            tags.isCompilation = false
+        }
+        if parts.contains(.numbers) {
+            for field in [TagField.trackNumber, .trackTotal, .discNumber, .discTotal] { tags[field] = "" }
+        }
     }
 }
 

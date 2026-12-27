@@ -181,13 +181,14 @@ struct RecognitionTests {
         #expect(!recognition.isRunning && recognition.statuses.values.allSatisfy { $0 == .waiting })
     }
 
-    @Test("Un album déjà rempli garde ses numéros, sauf si on demande de remplacer")
+    @Test("Avec « Ce qui manque », un album déjà rempli garde ses numéros")
     func keepingAlbum() async throws {
         let shelf = try Shelf()
         try shelf.file("a.mp3", [.title: "Track 01", .album: "Mes préférés"])
         _ = await shelf.loadMusic()
         let track = try #require(shelf.library.tracks.first)
         let recognition = TrackRecognition(tracks: [track], catalog: FakeServer([("recording?", 200, Self.recording)]).catalog) { _ in Self.heard }
+        recognition.replaces = false
         await run(recognition)
         let filled = try #require(recognition.completed(track)).tags
         #expect(filled[.title] == "Le Phare" && filled[.artist] == "Nina Orsel" && filled[.album] == "Mes préférés")
@@ -197,6 +198,46 @@ struct RecognitionTests {
         #expect(replaced[.album] == "Marée haute" && replaced[.trackNumber] == "1" && replaced[.albumArtist] == "Nina Orsel")
         recognition.parts = [.titles]
         #expect(recognition.completed(track)?.tags[.album] == "Mes préférés")
+    }
+
+    @Test("Shazam remplace ce qui est déjà rempli, et rien ne reste de l'ancien album")
+    func replacingEverything() async throws {
+        let shelf = try Shelf()
+        try shelf.file("a.mp3", [
+            .title: "Nina Orsel - Le Phare (Official Video)", .artist: "NinaOrselTV", .album: "Mes préférés", .albumArtist: "Divers", .genre: "Vidéo",
+            .trackNumber: "12", .trackTotal: "40", .discNumber: "2", .discTotal: "3", .date: "2020", .comment: "À garder",
+        ])
+        _ = await shelf.loadMusic()
+        let track = try #require(shelf.library.tracks.first)
+        let recognition = TrackRecognition(tracks: [track], catalog: FakeServer([]).catalog) { _ in
+            OnlineSong(title: "Le Phare", artist: "Nina Orsel", album: "Marée haute", genre: "Pop", date: "1998-03-02", number: 4)
+        }
+        await run(recognition)
+        shelf.library.apply(recognition.result, named: "Reconnaître")
+        await shelf.library.save()
+        let written = try TagFile.read(shelf.music.appending(path: "a.mp3")).tags
+        #expect(written[.title] == "Le Phare" && written[.artist] == "Nina Orsel" && written[.album] == "Marée haute" && written[.trackNumber] == "4")
+        #expect(written[.genre] == "Pop" && written[.date] == "1998-03-02" && written[.comment] == "À garder")
+        #expect([.albumArtist, .trackTotal, .discNumber, .discTotal].allSatisfy { written[$0].isEmpty })
+
+        recognition.parts = [.titles, .album]
+        let partial = try #require(recognition.completed(track)).tags
+        #expect(partial[.title] == "Le Phare" && partial[.albumArtist] == "Divers" && partial[.trackTotal] == "40")
+    }
+
+    @Test("Le même album garde ce que Shazam n'en dit pas")
+    func keepingAlbumDetails() async throws {
+        let shelf = try Shelf()
+        try shelf.file("a.mp3", [.title: "phare", .album: "maree haute", .albumArtist: "Nina Orsel", .trackNumber: "3", .trackTotal: "11"])
+        _ = await shelf.loadMusic()
+        let track = try #require(shelf.library.tracks.first)
+        let recognition = TrackRecognition(tracks: [track], catalog: FakeServer([]).catalog) { _ in
+            OnlineSong(title: "Le Phare", artist: "Nina Orsel", album: "Marée haute", number: 4)
+        }
+        await run(recognition)
+        let tags = try #require(recognition.completed(track)).tags
+        #expect(tags[.title] == "Le Phare" && tags[.album] == "Marée haute" && tags[.albumArtist] == "Nina Orsel")
+        #expect(tags[.trackNumber] == "4" && tags[.trackTotal] == "11")
     }
 
     @Test("Un extrait devient une empreinte de douze secondes au plus, quel que soit le format")

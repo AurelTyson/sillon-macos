@@ -149,7 +149,8 @@ Sillon n’envoie que l’artiste, l’album et le nombre de morceaux, à l’ou
 
 - Shazam donne le titre, l’artiste, l’album, le numéro, la date, le genre, le compositeur et la pochette, quand il les connaît.
 - Si Shazam ne connaît pas l’album, Sillon le cherche sur MusicBrainz.
-- Un morceau paraît souvent sur plusieurs disques. Si le tag Album en nomme déjà un autre, Sillon garde le tien et n’ajoute ni numéro ni pochette.
+- Ce que Shazam connaît remplace ce qui est déjà rempli. Pour garder tes tags et ne remplir que les vides, choisis **Ce qui manque**. Le menu **Champs** choisit ce qui est repris.
+- Un morceau paraît souvent sur plusieurs disques, et Shazam peut en nommer un autre que le tien. Avec **Ce qui manque**, ou si tu décoches **Album** dans **Champs**, Sillon garde le tien et n’ajoute ni numéro ni pochette.
 - Pour l’artiste de l’album et le nombre de pistes, applique, puis complète l’album avec ⇧⌘I.
 
 Le son ne quitte pas ton Mac : Shazam ne reçoit qu’une empreinte de courts extraits. La pochette vient des serveurs d’Apple. MusicBrainz n’est interrogé que si l’album manque : il reçoit le code ISRC du morceau, et s’il ne le trouve pas ainsi, son titre et son artiste.
